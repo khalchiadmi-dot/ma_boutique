@@ -8,10 +8,16 @@ import Suivi from './Suivi';
 
 export default function App() {
   const [produits, setProduits] = useState([]);
-  const [panier, setPanier] = useState(() => {
-  const sauvegarde = localStorage.getItem('panier_auralia');
-    return sauvegarde ? JSON.parse(sauvegarde) : [];
+    const [panier, setPanier] = useState(() => {
+    try {
+      const sauvegarde = localStorage.getItem('panier_auralia');
+      const parsed = sauvegarde ? JSON.parse(sauvegarde) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   });
+
   const [voirPanier, setVoirPanier] = useState(false);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [modeAdmin, setModeAdmin] = useState(window.location.pathname === '/admin');
@@ -45,12 +51,40 @@ export default function App() {
   };
 
   const chargerProduits = () => {
-    fetch(`${API_URL}/api/produits`).then(r => r.json()).then(setProduits).catch(console.error);
+    fetch(`${API_URL}/api/produits`)
+      .then(async (r) => {
+        const data = await r.json();
+        // On vérifie que la réponse est valide ET que c'est bien un tableau
+        if (r.ok && Array.isArray(data)) {
+          setProduits(data);
+        } else {
+          console.error("Erreur serveur produits :", data);
+          setProduits([]); // On force un tableau vide pour éviter le crash .map()
+        }
+      })
+      .catch((err) => {
+        console.error("Erreur réseau :", err);
+        setProduits([]);
+      });
   };
 
   const chargerCommandesAdmin = () => {
-    fetch(`${API_URL}/api/commandes`).then(r => r.json()).then(setCommandesAdmin).catch(console.error);
+    fetch(`${API_URL}/api/commandes`)
+      .then(async (r) => {
+        const data = await r.json();
+        if (r.ok && Array.isArray(data)) {
+          setCommandesAdmin(data);
+        } else {
+          console.error("Erreur serveur commandes :", data);
+          setCommandesAdmin([]);
+        }
+      })
+      .catch((err) => {
+        console.error("Erreur réseau :", err);
+        setCommandesAdmin([]);
+      });
   };
+
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { chargerProduits(); }, []);
