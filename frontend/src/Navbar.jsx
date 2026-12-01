@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function Navbar({
   modeAdmin,
@@ -11,12 +11,23 @@ export default function Navbar({
   setVoirPanier
 }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const fermerSiClicExterieur = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setMenuOuvert(false);
+      }
+    };
+    document.addEventListener('mousedown', fermerSiClicExterieur);
+    return () => document.removeEventListener('mousedown', fermerSiClicExterieur);
+  }, []);
 
   return (
     <header className="navbar">
       <div className="navbar-gauche">
         {!modeAdmin && (
-          <div className="menu-burger-zone">
+          <div className="menu-burger-zone" ref={menuRef}>
             <button
               className="btn-burger"
               onClick={() => setMenuOuvert(!menuOuvert)}
@@ -26,6 +37,7 @@ export default function Navbar({
               <span></span>
               <span></span>
             </button>
+
 
             {menuOuvert && (
               <div className="menu-deroulant">
