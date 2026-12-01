@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './App.css';
 import Navbar from './Navbar';
 import Accueil from './Accueil';
@@ -19,6 +19,18 @@ export default function App() {
   });
 
   const [voirPanier, setVoirPanier] = useState(false);
+  const panierRef = useRef(null);
+
+useEffect(() => {
+  const fermerPanierExterieur = (e) => {
+    if (voirPanier && panierRef.current && !panierRef.current.contains(e.target) && !e.target.closest('.panier-status')) {
+      setVoirPanier(false);
+    }
+  };
+  document.addEventListener('mousedown', fermerPanierExterieur);
+  return () => document.removeEventListener('mousedown', fermerPanierExterieur);
+}, [voirPanier]);
+
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [modeAdmin, setModeAdmin] = useState(window.location.pathname === '/admin');
   const [estConnecteAdmin, setEstConnecteAdmin] = useState(false);
