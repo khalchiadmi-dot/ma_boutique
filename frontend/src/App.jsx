@@ -6,6 +6,56 @@ import Admin from './Admin';
 import Contact from './Contact';
 import Suivi from './Suivi';
 
+function CarteProduit({ p, ajouterAuPanier }) {
+  const medias = p.image_url
+    ? p.image_url.split(',').map((u) => u.trim()).filter(Boolean)
+    : ['/images/AURELIA1.png'];
+
+  const [indexActif, setIndexActif] = useState(0);
+  const mediaCourant = medias[indexActif] || medias[0];
+
+  return (
+    <div className="carte-produit">
+      {mediaCourant.toLowerCase().endsWith('.mp4') ? (
+        <video src={mediaCourant} autoPlay loop muted playsInline />
+      ) : (
+        <img src={mediaCourant} alt={p.nom} />
+      )}
+
+      {medias.length > 1 && (
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', justifyContent: 'center' }}>
+          {medias.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => setIndexActif(idx)}
+              style={{
+                width: '30px',
+                height: '30px',
+                borderRadius: '50%',
+                border: indexActif === idx ? '2px solid #b8892c' : '1px solid rgba(184, 137, 44, 0.4)',
+                background: indexActif === idx ? '#1c1915' : '#fffdf9',
+                color: indexActif === idx ? '#f3d98b' : '#1c1915',
+                fontWeight: 'bold',
+                fontSize: '0.8rem',
+                cursor: 'pointer'
+              }}
+            >
+              {idx + 1}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <h3>{p.nom}</h3>
+      <p>{p.description}</p>
+      <div className="prix">{Number(p.prix).toFixed(2)} DH</div>
+      <button className="btn-ajouter" onClick={() => ajouterAuPanier({ ...p, prix: Number(p.prix) })}>
+        Ajouter au panier
+      </button>
+    </div>
+  );
+}
 export default function App() {
   const [produits, setProduits] = useState([]);
   const [panier, setPanier] = useState(() => {
@@ -20,17 +70,6 @@ export default function App() {
 
   const [voirPanier, setVoirPanier] = useState(false);
   const panierRef = useRef(null);
-
-useEffect(() => {
-  const fermerPanierExterieur = (e) => {
-    if (voirPanier && panierRef.current && !panierRef.current.contains(e.target) && !e.target.closest('.panier-status')) {
-      setVoirPanier(false);
-    }
-  };
-  document.addEventListener('mousedown', fermerPanierExterieur);
-  return () => document.removeEventListener('mousedown', fermerPanierExterieur);
-}, [voirPanier]);
-
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
   const [modeAdmin, setModeAdmin] = useState(window.location.pathname === '/admin');
   const [estConnecteAdmin, setEstConnecteAdmin] = useState(false);
@@ -49,12 +88,21 @@ useEffect(() => {
   const [adresse, setAdresse] = useState('');
   const [modePaiement, setModePaiement] = useState('Paiement à la livraison');
 
-  const API_URL = "https://ma-boutique-api-bae2.onrender.com";
-
+  const API_URL = "https://onrender.com";
 
   useEffect(() => {
     localStorage.setItem('panier_aurelia', JSON.stringify(panier));
   }, [panier]);
+
+  useEffect(() => {
+    const fermerPanierExterieur = (e) => {
+      if (voirPanier && panierRef.current && !panierRef.current.contains(e.target) && !e.target.closest('.panier-status')) {
+        setVoirPanier(false);
+      }
+    };
+    document.addEventListener('mousedown', fermerPanierExterieur);
+    return () => document.removeEventListener('mousedown', fermerPanierExterieur);
+  }, [voirPanier]);
 
   const chargerProduits = () => {
     fetch(`${API_URL}/api/produits`)
@@ -99,7 +147,6 @@ useEffect(() => {
     }
   };
 
-   
   useEffect(() => { chargerProduits(); }, []);
 
   const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);
@@ -174,7 +221,7 @@ useEffect(() => {
       />
 
       {!modeAdmin && voirPanier && (
-        <div className="panier-modal">
+        <div className="panier-modal" ref={panierRef}>
           {!etapeCommande ? (
             <>
               <h3>Votre Panier</h3>
@@ -183,11 +230,11 @@ useEffect(() => {
                   <ul className="liste-panier">
                     {panier.map((i, idx) => (
                       <li key={idx} className="item-panier">
-                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} €</strong>
+                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} DH</strong>
                       </li>
                     ))}
                   </ul>
-                  <div className="total-section"><span>Total :</span><strong>{totalPanier} €</strong></div>
+                  <div className="total-section"><span>Total :</span><strong>{totalPanier} DH</strong></div>
                   <div className="actions-panier">
                     <button onClick={() => setPanier([])} className="btn-secondaire">Vider</button>
                     <button onClick={() => setEtapeCommande(true)} className="btn-primaire">Commander</button>
@@ -211,7 +258,7 @@ useEffect(() => {
               <select
                 value={modePaiement}
                 onChange={e => setModePaiement(e.target.value)}
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginBottom: '14px', border: '1px solid #73a9d9', backgroundColor: '#ffffff' }}
+                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginBottom: '14px', border: '1px solid var(--bordure-bleue)', backgroundColor: '#fffdf9' }}
               >
                 <option value="Paiement à la livraison">💵 Paiement à la livraison (Espèces)</option>
                 <option value="Virement / Wafacash / Cash Plus">🏦 Virement bancaire / Wafacash / Cash Plus</option>
@@ -252,21 +299,12 @@ useEffect(() => {
         <main className="contenu">
           <h2 className="titre-page">Notre Catalogue</h2>
           <div className="grille-produits">
-            {produits.map(p => (
-              <div key={p.id} className="carte-produit">
-                {p.image_url && p.image_url.toLowerCase().endsWith('.mp4') ? (
-                  <video src={p.image_url} autoPlay loop muted playsInline />
-                ) : (
-                  <img src={p.image_url || "/images/AURELIA1.png"} alt={p.nom} />
-                )}
-
-                <h3>{p.nom}</h3>
-                <p>{p.description}</p>
-                <div className="prix">{Number(p.prix).toFixed(2)} €</div>
-                <button className="btn-ajouter" onClick={() => setPanier([...panier, { ...p, prix: Number(p.prix) }])}>
-                  Ajouter au panier
-                </button>
-              </div>
+            {produits.map((p) => (
+              <CarteProduit
+                key={p.id}
+                p={p}
+                ajouterAuPanier={(item) => setPanier([...panier, item])}
+              />
             ))}
           </div>
         </main>
