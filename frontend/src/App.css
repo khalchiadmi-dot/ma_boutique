@@ -1,19 +1,19 @@
 :root {
-  /* Dégradé de fond */
-  --fond-debut: #f0f6fc;
-  --fond-milieu: #dce9f7;
-  --fond-fin: #c6dcf2;
+  /* Dégradé de fond : Ivoire soyeux & Champagne chaud (remplace le bleu froid) */
+  --fond-debut: #fbf9f5;
+  --fond-milieu: #f4efe6;
+  --fond-fin: #eae1d2;
 
-  /* Accents bleus */
-  --bleu-clair: #73a9d9;
-  --bleu-moyen: #3e7cb5;
-  --bleu-profond: #22558c;
+  /* Accents Or & Bronze (remplace les bleus) */
+  --bleu-clair: #d4af37; /* Or lumineux */
+  --bleu-moyen: #b8892c; /* Or brossé */
+  --bleu-profond: #8c6218; /* Bronze doré */
 
   /* Textes et bordures */
-  --bleu-encre: #161e26;
-  --texte-secondaire: #424e59;
-  --bordure-bleue: rgba(62, 124, 181, 0.35);
-  --ombre-carte: 0 12px 28px rgba(22, 30, 38, 0.08);
+  --bleu-encre: #1c1915; /* Noir charbon chaud */
+  --texte-secondaire: #5c5346; /* Taupe élégant */
+  --bordure-bleue: rgba(184, 137, 44, 0.35); /* Liseré doré subtil */
+  --ombre-carte: 0 14px 34px rgba(28, 25, 21, 0.08);
   --police-luxe: "Georgia", "Times New Roman", serif;
 }
 
@@ -29,10 +29,10 @@ body {
     system-ui,
     -apple-system,
     sans-serif;
-  background: linear-gradient(
-    135deg,
+  background: radial-gradient(
+    circle at top,
     var(--fond-debut) 0%,
-    var(--fond-milieu) 50%,
+    var(--fond-milieu) 55%,
     var(--fond-fin) 100%
   );
   background-attachment: fixed;
