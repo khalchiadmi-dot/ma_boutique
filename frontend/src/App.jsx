@@ -37,7 +37,8 @@ export default function App() {
   const [adresse, setAdresse] = useState('');
   const [modePaiement, setModePaiement] = useState('Paiement à la livraison');
 
-  const API_URL = "https://onrender.com";
+  const API_URL = "https://ma-boutique-api-bae2.onrender.com";
+
 
   useEffect(() => {
     localStorage.setItem('panier_aurelia', JSON.stringify(panier));
@@ -86,7 +87,7 @@ export default function App() {
     }
   };
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+   
   useEffect(() => { chargerProduits(); }, []);
 
   const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);

@@ -8,7 +8,8 @@ import psycopg
 from psycopg.rows import dict_row
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": "*", "allow_headers": ["Content-Type", "X-Admin-Password"]}})
+
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "")
 if DATABASE_URL.startswith("postgres://"):
