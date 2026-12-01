@@ -628,3 +628,21 @@ h3,
     letter-spacing: 3px;
   }
 }
+@keyframes flottement3D {
+  0%,
+  100% {
+    transform: perspective(800px) rotateY(-6deg) rotateX(3deg) scale(1.01);
+  }
+  50% {
+    transform: perspective(800px) rotateY(6deg) rotateX(-3deg) scale(1.05);
+  }
+}
+
+.carte-produit img {
+  animation: flottement3D 5s ease-in-out infinite;
+  transition: box-shadow 0.4s ease;
+}
+
+.carte-produit:hover img {
+  box-shadow: 0 18px 34px rgba(184, 137, 44, 0.35);
+}
