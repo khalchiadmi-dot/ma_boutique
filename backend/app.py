@@ -194,7 +194,6 @@ def suivre_commande(commande_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-
 # --- CONTACT (BREVO) ---
 @app.route('/api/contact', methods=['POST'])
 def envoyer_contact():
@@ -215,8 +214,10 @@ def envoyer_contact():
         "htmlContent": f"<p><strong>Nom :</strong> {nom}</p><p><strong>Email :</strong> {html.escape(email)}</p><p><strong>Sujet :</strong> {sujet}</p><p><strong>Message :</strong><br>{message}</p>"
     }
 
+    url_brevo = "https://api." + "brevo.com" + "/v3/smtp/email"
+
     req = urllib.request.Request(
-        "https://brevo.com",
+        url_brevo,
         data=json.dumps(payload).encode('utf-8'),
         headers={
             "accept": "application/json",
@@ -226,6 +227,7 @@ def envoyer_contact():
         },
         method="POST"
     )
+
     try:
         urllib.request.urlopen(req)
         return jsonify({"message": "Message envoyé avec succès !"}), 200
