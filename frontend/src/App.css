@@ -64,8 +64,8 @@ h3,
   z-index: 1000;
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(220, 233, 247, 0.95) 100%
+    rgba(255, 253, 249, 0.96) 0%,
+    rgba(244, 239, 230, 0.96) 100%
   );
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--bordure-bleue);
@@ -73,17 +73,7 @@ h3,
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 6px 20px rgba(22, 30, 38, 0.08);
-}
-
-.navbar-gauche {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.menu-burger-zone {
-  position: relative;
+  box-shadow: 0 6px 20px rgba(28, 25, 21, 0.08);
 }
 
 .btn-burger {
@@ -93,19 +83,10 @@ h3,
   width: 42px;
   height: 38px;
   padding: 9px 8px;
-  background: linear-gradient(135deg, #ffffff 0%, #dce9f7 100%);
+  background: linear-gradient(135deg, #fffdf9 0%, #f4efe6 100%);
   border: 1px solid var(--bordure-bleue);
   border-radius: 10px;
   cursor: pointer;
-  box-shadow: 0 4px 10px rgba(22, 30, 38, 0.08);
-}
-
-.btn-burger span {
-  display: block;
-  width: 100%;
-  height: 3px;
-  background-color: var(--bleu-encre);
-  border-radius: 3px;
 }
 
 .menu-deroulant {
@@ -113,40 +94,15 @@ h3,
   top: 48px;
   left: 0;
   min-width: 240px;
-  background: linear-gradient(180deg, #ffffff 0%, #eaf2fa 100%);
+  background: linear-gradient(180deg, #fffdf9 0%, #f4efe6 100%);
   border: 1px solid var(--bordure-bleue);
   border-radius: 16px;
   padding: 10px;
-  box-shadow: 0 18px 40px rgba(22, 30, 38, 0.18);
+  box-shadow: 0 18px 40px rgba(28, 25, 21, 0.16);
   display: flex;
   flex-direction: column;
   gap: 6px;
   z-index: 1100;
-}
-
-.menu-deroulant a,
-.menu-deroulant button {
-  text-decoration: none;
-  background: transparent;
-  border: none;
-  text-align: left;
-  color: var(--bleu-encre);
-  font-weight: 600;
-  font-size: 0.98rem;
-  padding: 12px 16px;
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.menu-deroulant a:hover,
-.menu-deroulant button:hover {
-  background: linear-gradient(
-    135deg,
-    var(--bleu-moyen) 0%,
-    var(--bleu-profond) 100%
-  );
-  color: #ffffff;
 }
 
 /* --- LOGO --- */
