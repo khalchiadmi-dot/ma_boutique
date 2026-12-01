@@ -8,9 +8,9 @@ import Suivi from './Suivi';
 
 export default function App() {
   const [produits, setProduits] = useState([]);
-    const [panier, setPanier] = useState(() => {
+  const [panier, setPanier] = useState(() => {
     try {
-      const sauvegarde = localStorage.getItem('panier_auralia');
+      const sauvegarde = localStorage.getItem('panier_aurelia');
       const parsed = sauvegarde ? JSON.parse(sauvegarde) : [];
       return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -37,70 +37,70 @@ export default function App() {
   const [adresse, setAdresse] = useState('');
   const [modePaiement, setModePaiement] = useState('Paiement à la livraison');
 
-  const API_URL = "https://ma-boutique-api-bae2" + ".onrender" + ".com";
-
+  const API_URL = "https://onrender.com";
 
   useEffect(() => {
-    localStorage.setItem('panier_auralia', JSON.stringify(panier));
+    localStorage.setItem('panier_aurelia', JSON.stringify(panier));
   }, [panier]);
-
-  const verifierConnexionAdmin = (e) => {
-    e.preventDefault();
-    if (motDePasseSaisi === 'joujou') setEstConnecteAdmin(true);
-    else alert("❌ Mot de passe incorrect !");
-  };
 
   const chargerProduits = () => {
     fetch(`${API_URL}/api/produits`)
       .then(async (r) => {
         const data = await r.json();
-        // On vérifie que la réponse est valide ET que c'est bien un tableau
-        if (r.ok && Array.isArray(data)) {
-          setProduits(data);
-        } else {
-          console.error("Erreur serveur produits :", data);
-          setProduits([]); // On force un tableau vide pour éviter le crash .map()
-        }
+        setProduits(r.ok && Array.isArray(data) ? data : []);
       })
-      .catch((err) => {
-        console.error("Erreur réseau :", err);
-        setProduits([]);
-      });
+      .catch(() => setProduits([]));
   };
 
-  const chargerCommandesAdmin = () => {
-    fetch(`${API_URL}/api/commandes`)
+  const chargerCommandesAdmin = (mdp = motDePasseSaisi) => {
+    fetch(`${API_URL}/api/commandes`, {
+      headers: { 'X-Admin-Password': mdp }
+    })
       .then(async (r) => {
         const data = await r.json();
         if (r.ok && Array.isArray(data)) {
           setCommandesAdmin(data);
+          setEstConnecteAdmin(true);
         } else {
-          console.error("Erreur serveur commandes :", data);
           setCommandesAdmin([]);
         }
       })
-      .catch((err) => {
-        console.error("Erreur réseau :", err);
-        setCommandesAdmin([]);
-      });
+      .catch(() => setCommandesAdmin([]));
   };
 
+  const verifierConnexionAdmin = async (e) => {
+    e.preventDefault();
+    try {
+      const r = await fetch(`${API_URL}/api/commandes`, {
+        headers: { 'X-Admin-Password': motDePasseSaisi }
+      });
+      if (r.ok) {
+        const data = await r.json();
+        setCommandesAdmin(Array.isArray(data) ? data : []);
+        setEstConnecteAdmin(true);
+      } else {
+        alert("❌ Mot de passe incorrect !");
+      }
+    } catch {
+      alert("⚠️ Le serveur démarre, réessayez dans quelques secondes.");
+    }
+  };
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { chargerProduits(); }, []);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (modeAdmin) chargerCommandesAdmin(); }, [modeAdmin]);
 
-
-  const totalPanier = panier.reduce((acc, item) => acc + item.prix, 0).toFixed(2);
+  const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);
 
   const gererAjoutProduit = (e) => {
     e.preventDefault();
     fetch(`${API_URL}/api/produits`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Password': motDePasseSaisi
+      },
       body: JSON.stringify({ nom: nouveauNom, prix: nouveauPrix, description: nouvelleDesc, image_url: nouvelleImg })
-    }).then(async r => {
+    }).then(async (r) => {
       const d = await r.json();
       if (!r.ok) alert("⚠️ " + (d.error || "Erreur"));
       else {
@@ -113,7 +113,10 @@ export default function App() {
 
   const gererSuppressionProduit = (id) => {
     if (window.confirm("Supprimer cet article ?")) {
-      fetch(`${API_URL}/api/produits/${id}`, { method: 'DELETE' }).then(chargerProduits);
+      fetch(`${API_URL}/api/produits/${id}`, {
+        method: 'DELETE',
+        headers: { 'X-Admin-Password': motDePasseSaisi }
+      }).then(chargerProduits);
     }
   };
 
@@ -127,18 +130,18 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         nom_client: nom,
-        telephone,
+        telephone: telephone.replace(/\s+/g, ''),
         ville,
         adresse,
         mode_paiement: modePaiement,
         total: totalPanier,
-        articles: panier.map(i => ({ nom: i.nom, prix: i.prix }))
+        articles: panier.map(i => ({ id: i.id, nom: i.nom, prix: i.prix }))
       })
-    }).then(async r => {
+    }).then(async (r) => {
       const d = await r.json();
       setEnvoiEnCours(false);
       if (r.ok && d.message === "Succès") {
-        alert(`🎉 Commande #${d.commande_id} enregistrée !\nMode de paiement : ${modePaiement}`);
+        alert(`🎉 Commande #${d.commande_id} enregistrée !\nConservez ce numéro pour le suivi.\nMode de paiement : ${modePaiement}`);
         setPanier([]); setVoirPanier(false); setEtapeCommande(false);
       } else {
         alert("⚠️ Erreur : " + (d.error || "Impossible d'enregistrer la commande."));
@@ -148,7 +151,6 @@ export default function App() {
       alert("⚠️ Le serveur met du temps à répondre, veuillez réessayer dans quelques secondes.");
     });
   };
-
   return (
     <div className={modeAdmin ? "app-container admin-mode" : "app-container"}>
       <Navbar
@@ -158,7 +160,7 @@ export default function App() {
         voirPanier={voirPanier} setVoirPanier={setVoirPanier}
       />
 
-      {!modeAdmin && pageActive !== 'accueil' && voirPanier && (
+      {!modeAdmin && voirPanier && (
         <div className="panier-modal">
           {!etapeCommande ? (
             <>
@@ -168,7 +170,7 @@ export default function App() {
                   <ul className="liste-panier">
                     {panier.map((i, idx) => (
                       <li key={idx} className="item-panier">
-                        <span>{i.nom}</span><strong>{i.prix.toFixed(2)} €</strong>
+                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} €</strong>
                       </li>
                     ))}
                   </ul>
@@ -206,7 +208,7 @@ export default function App() {
               <div className="actions-panier">
                 <button type="button" onClick={() => setEtapeCommande(false)} className="btn-secondaire">Retour</button>
                 <button type="submit" className="btn-valider" disabled={envoiEnCours}>
-                  {envoiEnCours ? "Envoi..." : "Confirmer"}
+                  {envoiEnCours ? "Validation..." : "Confirmer"}
                 </button>
               </div>
             </form>
@@ -223,20 +225,16 @@ export default function App() {
             nouveauPrix={nouveauPrix} setNouveauPrix={setNouveauPrix} nouvelleImg={nouvelleImg}
             setNouvelleImg={setNouvelleImg} nouvelleDesc={nouvelleDesc} setNouvelleDesc={setNouvelleDesc}
             produits={produits} gererSuppressionProduit={gererSuppressionProduit}
-            commandesAdmin={commandesAdmin} chargerCommandesAdmin={chargerCommandesAdmin}
+            commandesAdmin={commandesAdmin} chargerCommandesAdmin={() => chargerCommandesAdmin(motDePasseSaisi)}
             API_URL={API_URL}
           />
         </main>
       ) : pageActive === 'accueil' ? (
         <Accueil />
       ) : pageActive === 'contact' ? (
-        <main className="contenu">
-          <Contact />
-        </main>
+        <Contact API_URL={API_URL} />
       ) : pageActive === 'suivi' ? (
-        <main className="contenu">
-          <Suivi API_URL={API_URL} />
-        </main>
+        <Suivi API_URL={API_URL} />
       ) : (
         <main className="contenu">
           <h2 className="titre-page">Notre Catalogue</h2>
