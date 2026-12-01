@@ -1,5 +1,6 @@
 import os
 import json
+import html
 import urllib.request
 from flask import Flask, request, jsonify
 from flask_cors import CORS
@@ -15,14 +16,21 @@ if DATABASE_URL.startswith("postgres://"):
 
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY")
 ADMIN_EMAIL = os.environ.get("EMAIL_BOUTIQUE", "khalchiadmi@gmail.com")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "joujou")
 
 
 def get_db():
     return psycopg.connect(DATABASE_URL, connect_timeout=5, prepare_threshold=None)
 
+
+def verifier_admin():
+    return request.headers.get("X-Admin-Password") == ADMIN_PASSWORD
+
+
 @app.route('/')
 def home():
-    return jsonify({"status": "API Boutique en ligne opérationnelle"})
+    return jsonify({"status": "API Boutique Aurelia opérationnelle"})
+
 
 # --- PRODUITS ---
 @app.route('/api/produits', methods=['GET'])
@@ -38,8 +46,11 @@ def get_produits():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route('/api/produits', methods=['POST'])
 def add_produit():
+    if not verifier_admin():
+        return jsonify({"error": "Accès non autorisé"}), 401
     try:
         data = request.get_json()
         nom = data.get('nom')
@@ -63,8 +74,11 @@ def add_produit():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route('/api/produits/<int:produit_id>', methods=['DELETE'])
 def delete_produit(produit_id):
+    if not verifier_admin():
+        return jsonify({"error": "Accès non autorisé"}), 401
     try:
         with get_db() as conn:
             with conn.cursor() as cur:
@@ -74,9 +88,12 @@ def delete_produit(produit_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 # --- COMMANDES ---
 @app.route('/api/commandes', methods=['GET'])
 def get_commandes():
+    if not verifier_admin():
+        return jsonify({"error": "Accès non autorisé"}), 401
     try:
         with get_db() as conn:
             with conn.cursor(row_factory=dict_row) as cur:
@@ -88,19 +105,39 @@ def get_commandes():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route('/api/commandes', methods=['POST'])
 def create_commande():
     try:
         data = request.get_json()
-        nom_client = data.get('nom_client')
-        telephone = data.get('telephone')
-        ville = data.get('ville')
-        adresse = data.get('adresse')
+        nom_client = (data.get('nom_client') or '').strip()
+        telephone = (data.get('telephone') or '').replace(' ', '').strip()
+        ville = (data.get('ville') or '').strip()
+        adresse = (data.get('adresse') or '').strip()
         mode_paiement = data.get('mode_paiement', 'Paiement à la livraison')
-        total = data.get('total', 0)
-        articles = json.dumps(data.get('articles', []), ensure_ascii=False)
+        articles_recus = data.get('articles', [])
+
+        if not nom_client or not telephone or not articles_recus:
+            return jsonify({"error": "Informations manquantes ou panier vide"}), 400
 
         with get_db() as conn:
+            with conn.cursor(row_factory=dict_row) as cur:
+                cur.execute("SELECT id, nom, prix FROM produits;")
+                catalogue = {p['id']: p for p in cur.fetchall()}
+
+                total_calcule = 0.0
+                articles_valides = []
+                for item in articles_recus:
+                    prod_db = catalogue.get(item.get('id'))
+                    if prod_db:
+                        prix_reel = float(prod_db['prix'])
+                        total_calcule += prix_reel
+                        articles_valides.append({"id": prod_db['id'], "nom": prod_db['nom'], "prix": prix_reel})
+                    else:
+                        prix_fallback = float(item.get('prix', 0))
+                        total_calcule += prix_fallback
+                        articles_valides.append({"nom": item.get('nom', 'Article'), "prix": prix_fallback})
+
             with conn.cursor() as cur:
                 cur.execute(
                     """
@@ -108,7 +145,7 @@ def create_commande():
                     VALUES (%s, %s, %s, %s, %s, %s, %s, 'En préparation')
                     RETURNING id;
                     """,
-                    (nom_client, telephone, ville, adresse, mode_paiement, float(total), articles)
+                    (nom_client, telephone, ville, adresse, mode_paiement, total_calcule, json.dumps(articles_valides, ensure_ascii=False))
                 )
                 row = cur.fetchone()
                 commande_id = row[0] if row else None
@@ -117,9 +154,12 @@ def create_commande():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 # --- SUIVI DE COMMANDE ---
 @app.route('/api/commandes/<int:commande_id>/statut', methods=['PUT'])
 def modifier_statut_commande(commande_id):
+    if not verifier_admin():
+        return jsonify({"error": "Accès non autorisé"}), 401
     try:
         data = request.get_json()
         nouveau_statut = data.get('statut', 'En préparation')
@@ -131,14 +171,15 @@ def modifier_statut_commande(commande_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 @app.route('/api/suivi/<int:commande_id>', methods=['GET'])
 def suivre_commande(commande_id):
     try:
-        telephone = request.args.get('telephone', '').strip()
+        telephone = request.args.get('telephone', '').replace(' ', '').strip()
         with get_db() as conn:
             with conn.cursor(row_factory=dict_row) as cur:
                 cur.execute(
-                    "SELECT id, nom_client, ville, mode_paiement, total, statut FROM commandes WHERE id = %s AND telephone = %s;",
+                    "SELECT id, nom_client, ville, mode_paiement, total, statut FROM commandes WHERE id = %s AND REPLACE(telephone, ' ', '') = %s;",
                     (commande_id, telephone)
                 )
                 commande = cur.fetchone()
@@ -152,14 +193,15 @@ def suivre_commande(commande_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+
 # --- CONTACT (BREVO) ---
 @app.route('/api/contact', methods=['POST'])
 def envoyer_contact():
     data = request.get_json()
-    nom = data.get('nom', 'Client')
-    email = data.get('email', '')
-    sujet = data.get('sujet', 'Demande de contact')
-    message = data.get('message', '')
+    nom = html.escape(data.get('nom', 'Client'))
+    email = data.get('email', '').strip()
+    sujet = html.escape(data.get('sujet', 'Demande de contact'))
+    message = html.escape(data.get('message', '')).replace('\n', '<br>')
 
     if not BREVO_API_KEY:
         return jsonify({"message": "Message enregistré (clé Brevo non configurée)."}), 200
@@ -169,13 +211,11 @@ def envoyer_contact():
         "to": [{"email": ADMIN_EMAIL}],
         "replyTo": {"email": email, "name": nom} if email else {"email": ADMIN_EMAIL},
         "subject": f"[{sujet}] Nouveau message de {nom}",
-        "htmlContent": f"<p><strong>Nom :</strong> {nom}</p><p><strong>Email :</strong> {email}</p><p><strong>Sujet :</strong> {sujet}</p><p><strong>Message :</strong><br>{message}</p>"
+        "htmlContent": f"<p><strong>Nom :</strong> {nom}</p><p><strong>Email :</strong> {html.escape(email)}</p><p><strong>Sujet :</strong> {sujet}</p><p><strong>Message :</strong><br>{message}</p>"
     }
 
-    brevo_url = "https://api." + "brevo" + ".com" + "/v3/smtp/email"
-
     req = urllib.request.Request(
-        brevo_url,
+        "https://brevo.com",
         data=json.dumps(payload).encode('utf-8'),
         headers={
             "accept": "application/json",
