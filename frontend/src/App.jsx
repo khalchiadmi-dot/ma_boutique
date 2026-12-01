@@ -76,6 +76,8 @@ export default function App() {
   const [motDePasseSaisi, setMotDePasseSaisi] = useState('');
   const [commandesAdmin, setCommandesAdmin] = useState([]);
   const [pageActive, setPageActive] = useState('accueil');
+  const [categorieActive, setCategorieActive] = useState('Tout');
+
 
   const [nouveauNom, setNouveauNom] = useState('');
   const [nouveauPrix, setNouveauPrix] = useState('');
@@ -149,6 +151,28 @@ export default function App() {
   };
 
   useEffect(() => { chargerProduits(); }, []);
+const produitsFiltres = produits.filter((p) => {
+  if (categorieActive === 'Tout') return true;
+  const texte = `${p.nom} ${p.description || ''}`.toLowerCase();
+  if (categorieActive === 'Montres') {
+    return texte.includes('montre');
+  }
+  if (categorieActive === 'Bijoux') {
+    return (
+      texte.includes('bague') ||
+      texte.includes('collier') ||
+      texte.includes('bracelet') ||
+      texte.includes('boucle') ||
+      texte.includes('vancleef') ||
+      texte.includes('cartier') ||
+      texte.includes('parure')
+    );
+  }
+  if (categorieActive === 'Accessoires') {
+    return texte.includes('ceinture') || texte.includes('accessoire') || texte.includes('lunette');
+  }
+  return true;
+});
 
   const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);
 
@@ -298,17 +322,40 @@ export default function App() {
         <Suivi API_URL={API_URL} />
       ) : (
         <main className="contenu">
-          <h2 className="titre-page">Notre Catalogue</h2>
-          <div className="grille-produits">
-            {produits.map((p) => (
-              <CarteProduit
-                key={p.id}
-                p={p}
-                ajouterAuPanier={(item) => setPanier([...panier, item])}
-              />
-            ))}
-          </div>
-        </main>
+               <h2 className="titre-page">Notre Catalogue</h2>
+
+       <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
+         {['Tout', 'Montres', 'Bijoux', 'Accessoires'].map((cat) => (
+           <button
+             key={cat}
+             onClick={() => setCategorieActive(cat)}
+             style={{
+               padding: '10px 22px',
+               borderRadius: '999px',
+               border: '1px solid #b8892c',
+               background: categorieActive === cat ? 'linear-gradient(135deg, #1c1915 0%, #332c23 100%)' : '#fffdf9',
+               color: categorieActive === cat ? '#f3d98b' : '#1c1915',
+               fontWeight: '600',
+               cursor: 'pointer',
+               transition: 'all 0.2s ease'
+             }}
+           >
+             {cat}
+           </button>
+         ))}
+       </div>
+
+       <div className="grille-produits">
+         {produitsFiltres.map((p) => (
+           <CarteProduit
+             key={p.id}
+             p={p}
+             ajouterAuPanier={(item) => setPanier([...panier, item])}
+           />
+         ))}
+       </div>
+
+      </main>
       )}
     </div>
   );
