@@ -262,11 +262,11 @@ export default function App() {
                   <ul className="liste-panier">
                     {panier.map((i, idx) => (
                       <li key={idx} className="item-panier">
-                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} DH</strong>
+                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} €</strong>
                       </li>
                     ))}
                   </ul>
-                  <div className="total-section"><span>Total :</span><strong>{totalPanier} DH</strong></div>
+                  <div className="total-section"><span>Total :</span><strong>{totalPanier} </strong></div>
                   <div className="actions-panier">
                     <button onClick={() => setPanier([])} className="btn-secondaire">Vider</button>
                     <button onClick={() => setEtapeCommande(true)} className="btn-primaire">Commander</button>
