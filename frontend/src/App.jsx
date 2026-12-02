@@ -49,7 +49,7 @@ function CarteProduit({ p, ajouterAuPanier }) {
 
       <h3>{p.nom}</h3>
       <p>{(p.description || '').replace(/^\[(Montres|Bijoux|Sacs|Accessoires)\]\s*/i, '')}</p>
-      <div className="prix">{Number(p.prix).toFixed(2)} DH</div>
+      <div className="prix">{Number(p.prix).toFixed(2)} €</div>
       <button className="btn-ajouter" onClick={() => ajouterAuPanier({ ...p, prix: Number(p.prix) })}>
         Ajouter au panier
       </button>
@@ -262,7 +262,7 @@ export default function App() {
                   <ul className="liste-panier">
                     {panier.map((i, idx) => (
                       <li key={idx} className="item-panier">
-                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} €</strong>
+                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} </strong>
                       </li>
                     ))}
                   </ul>
