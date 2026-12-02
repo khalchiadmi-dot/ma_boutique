@@ -69,7 +69,6 @@ export default function Admin({
               value={
                 nouvelleDesc.startsWith('[Montres]') ? '[Montres]' :
                 nouvelleDesc.startsWith('[Bijoux]') ? '[Bijoux]' :
-                nouvelleDesc.startsWith('[Sacs]') ? '[Sacs]' :
                 nouvelleDesc.startsWith('[Accessoires]') ? '[Accessoires]' : ''
               }
               onChange={(e) => {
@@ -89,8 +88,7 @@ export default function Admin({
               <option value="">-- Choisir une catégorie --</option>
               <option value="[Montres]">⌚ Montres</option>
               <option value="[Bijoux]">✨ Bijoux</option>
-              <option value="[Sacs]">👜 Sacs</option>
-              <option value="[Accessoires]">🧣 Accessoires</option>
+              <option value="[Accessoires]">👜 Accessoires</option>
             </select>
 
             <label>Prix (DH) :</label>

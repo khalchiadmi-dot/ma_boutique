@@ -49,14 +49,14 @@ function CarteProduit({ p, ajouterAuPanier }) {
 
       <h3>{p.nom}</h3>
       <p>{(p.description || '').replace(/^\[(Montres|Bijoux|Sacs|Accessoires)\]\s*/i, '')}</p>
-
-      <div className="prix">{Number(p.prix).toFixed(2)}€ </div>
+      <div className="prix">{Number(p.prix).toFixed(2)} DH</div>
       <button className="btn-ajouter" onClick={() => ajouterAuPanier({ ...p, prix: Number(p.prix) })}>
         Ajouter au panier
       </button>
     </div>
   );
 }
+
 export default function App() {
   const [produits, setProduits] = useState([]);
   const [panier, setPanier] = useState(() => {
@@ -79,7 +79,6 @@ export default function App() {
   const [pageActive, setPageActive] = useState('accueil');
   const [categorieActive, setCategorieActive] = useState('Tout');
 
-
   const [nouveauNom, setNouveauNom] = useState('');
   const [nouveauPrix, setNouveauPrix] = useState('');
   const [nouvelleDesc, setNouvelleDesc] = useState('');
@@ -91,8 +90,7 @@ export default function App() {
   const [adresse, setAdresse] = useState('');
   const [modePaiement, setModePaiement] = useState('Paiement à la livraison');
 
- const API_URL = "https://ma-boutique-api-bae2" + ".onrender.com";
-
+  const API_URL = "https://ma-boutique-api-bae2" + ".onrender.com";
 
   useEffect(() => {
     localStorage.setItem('panier_aurelia', JSON.stringify(panier));
@@ -151,35 +149,36 @@ export default function App() {
     }
   };
 
-    useEffect(() => {
+  useEffect(() => {
     chargerProduits();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-    const produitsFiltres = produits.filter((p) => {
+  const produitsFiltres = produits.filter((p) => {
     if (categorieActive === 'Tout') return true;
     const desc = (p.description || '').toLowerCase();
     const texte = `${p.nom} ${desc}`.toLowerCase();
 
-    if (categorieActive === 'Montres') return desc.startsWith('[montres]') || texte.includes('montre');
+    if (desc.startsWith('[montres]')) return categorieActive === 'Montres';
+    if (desc.startsWith('[bijoux]')) return categorieActive === 'Bijoux';
+    if (desc.startsWith('[accessoires]') || desc.startsWith('[sacs]')) return categorieActive === 'Accessoires';
+
+    if (categorieActive === 'Montres') return texte.includes('montre');
     if (categorieActive === 'Bijoux') {
       return (
-
-      desc.startsWith('[bijoux]') ||
-      texte.includes('bague') || texte.includes('collier') ||
-      texte.includes('bracelet') || texte.includes('boucle') ||
-      texte.includes('vancleef') || texte.includes('cartier') || texte.includes('parure')
-    );
-  }
-  if (categorieActive === 'Sacs') {
-    return desc.startsWith('[sacs]') || texte.includes('sac') || texte.includes('bag') || texte.includes('pochette');
-  }
-  if (categorieActive === 'Accessoires') {
-    return desc.startsWith('[accessoires]') || texte.includes('sac') || texte.includes('ceinture') || texte.includes('accessoire') || texte.includes('ceinture') || texte.includes('lunette');
-  }
-  return true;
-});
-
+        texte.includes('bague') || texte.includes('collier') ||
+        texte.includes('bracelet') || texte.includes('boucle') ||
+        texte.includes('vancleef') || texte.includes('cartier') || texte.includes('parure')
+      );
+    }
+    if (categorieActive === 'Accessoires') {
+      return (
+        texte.includes('ceinture') || texte.includes('accessoire') ||
+        texte.includes('lunette') || texte.includes('sac') ||
+        texte.includes('pyramid') || texte.includes('pochette')
+      );
+    }
+    return true;
+  });
 
   const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);
 
@@ -243,6 +242,7 @@ export default function App() {
       alert("⚠️ Le serveur met du temps à répondre, veuillez réessayer dans quelques secondes.");
     });
   };
+
   return (
     <div className={modeAdmin ? "app-container admin-mode" : "app-container"}>
       <Navbar
@@ -329,40 +329,38 @@ export default function App() {
         <Suivi API_URL={API_URL} />
       ) : (
         <main className="contenu">
-               <h2 className="titre-page">Notre Catalogue</h2>
+          <h2 className="titre-page">Notre Catalogue</h2>
 
-      <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
-  {['Tout', 'Montres', 'Bijoux', 'Sacs', 'Accessoires'].map((cat) => (
-    <button
-      key={cat}
-      onClick={() => setCategorieActive(cat)}
-      style={{
-        padding: '10px 22px',
-        borderRadius: '999px',
-        border: '1px solid #b8892c',
-        background: categorieActive === cat ? 'linear-gradient(135deg, #1c1915 0%, #332c23 100%)' : '#fffdf9',
-        color: categorieActive === cat ? '#f3d98b' : '#1c1915',
-        fontWeight: '600',
-        cursor: 'pointer'
-      }}
-    >
-      {cat}
-    </button>
-  ))}
-</div>
+          <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
+            {['Tout', 'Montres', 'Bijoux', 'Accessoires'].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setCategorieActive(cat)}
+                style={{
+                  padding: '10px 22px',
+                  borderRadius: '999px',
+                  border: '1px solid #b8892c',
+                  background: categorieActive === cat ? 'linear-gradient(135deg, #1c1915 0%, #332c23 100%)' : '#fffdf9',
+                  color: categorieActive === cat ? '#f3d98b' : '#1c1915',
+                  fontWeight: '600',
+                  cursor: 'pointer'
+                }}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
 
-
-       <div className="grille-produits">
-         {produitsFiltres.map((p) => (
-           <CarteProduit
-             key={p.id}
-             p={p}
-             ajouterAuPanier={(item) => setPanier([...panier, item])}
-           />
-         ))}
-       </div>
-
-      </main>
+          <div className="grille-produits">
+            {produitsFiltres.map((p) => (
+              <CarteProduit
+                key={p.id}
+                p={p}
+                ajouterAuPanier={(item) => setPanier([...panier, item])}
+              />
+            ))}
+          </div>
+        </main>
       )}
     </div>
   );
