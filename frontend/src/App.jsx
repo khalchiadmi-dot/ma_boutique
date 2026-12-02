@@ -49,7 +49,7 @@ function CarteProduit({ p, ajouterAuPanier }) {
 
       <h3>{p.nom}</h3>
       <p>{p.description}</p>
-      <div className="prix">{Number(p.prix).toFixed(2)} DH</div>
+      <div className="prix">{Number(p.prix).toFixed(2)}€ </div>
       <button className="btn-ajouter" onClick={() => ajouterAuPanier({ ...p, prix: Number(p.prix) })}>
         Ajouter au panier
       </button>
