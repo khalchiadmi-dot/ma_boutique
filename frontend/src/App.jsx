@@ -331,26 +331,26 @@ export default function App() {
         <main className="contenu">
                <h2 className="titre-page">Notre Catalogue</h2>
 
-       <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
-         {['Tout', 'Montres', 'Bijoux', 'Sacs', 'Accessoires'].map((cat) => (
-           <button
-             key={cat}
-             onClick={() => setCategorieActive(cat)}
-             style={{
-               padding: '10px 22px',
-               borderRadius: '999px',
-               border: '1px solid #b8892c',
-               background: categorieActive === cat ? 'linear-gradient(135deg, #1c1915 0%, #332c23 100%)' : '#fffdf9',
-               color: categorieActive === cat ? '#f3d98b' : '#1c1915',
-               fontWeight: '600',
-               cursor: 'pointer',
-               transition: 'all 0.2s ease'
-             }}
-           >
-             {cat}
-           </button>
-         ))}
-       </div>
+      <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
+  {['Tout', 'Montres', 'Bijoux', 'Sacs', 'Accessoires'].map((cat) => (
+    <button
+      key={cat}
+      onClick={() => setCategorieActive(cat)}
+      style={{
+        padding: '10px 22px',
+        borderRadius: '999px',
+        border: '1px solid #b8892c',
+        background: categorieActive === cat ? 'linear-gradient(135deg, #1c1915 0%, #332c23 100%)' : '#fffdf9',
+        color: categorieActive === cat ? '#f3d98b' : '#1c1915',
+        fontWeight: '600',
+        cursor: 'pointer'
+      }}
+    >
+      {cat}
+    </button>
+  ))}
+</div>
+
 
        <div className="grille-produits">
          {produitsFiltres.map((p) => (
