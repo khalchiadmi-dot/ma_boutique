@@ -156,7 +156,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const produitsFiltres = produits.filter((p) => {
+    const produitsFiltres = produits.filter((p) => {
     if (categorieActive === 'Tout') return true;
     const desc = (p.description || '').toLowerCase();
     const texte = `${p.nom} ${desc}`.toLowerCase();
@@ -172,10 +172,10 @@ export default function App() {
     );
   }
   if (categorieActive === 'Sacs') {
-    return desc.startsWith('[sacs]') || texte.includes('sac') || texte.includes('pyramid') || texte.includes('pochette');
+    return desc.startsWith('[sacs]') || texte.includes('sac') || texte.includes('bag') || texte.includes('pochette');
   }
   if (categorieActive === 'Accessoires') {
-    return desc.startsWith('[accessoires]') || texte.includes('ceinture') || texte.includes('accessoire') || texte.includes('lunette');
+    return desc.startsWith('[accessoires]') || texte.includes('sac') || texte.includes('ceinture') || texte.includes('accessoire') || texte.includes('ceinture') || texte.includes('lunette');
   }
   return true;
 });
