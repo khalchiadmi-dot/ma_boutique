@@ -248,6 +248,7 @@ export default function App() {
       <Navbar
         modeAdmin={modeAdmin} setModeAdmin={setModeAdmin}
         pageActive={pageActive} setPageActive={setPageActive}
+        setCategorieActive={setCategorieActive}
         panierCount={panier.length} totalPanier={totalPanier}
         voirPanier={voirPanier} setVoirPanier={setVoirPanier}
       />

@@ -5,6 +5,7 @@ export default function Navbar({
   setModeAdmin,
   pageActive,
   setPageActive,
+  setCategorieActive,
   panierCount,
   totalPanier,
   voirPanier,
@@ -23,6 +24,12 @@ export default function Navbar({
     return () => document.removeEventListener('mousedown', fermerSiClicExterieur);
   }, []);
 
+  const ouvrirCategorie = (cat) => {
+    if (setCategorieActive) setCategorieActive(cat);
+    setPageActive('boutique');
+    setMenuOuvert(false);
+  };
+
   return (
     <header className="navbar">
       <div className="navbar-gauche">
@@ -38,53 +45,36 @@ export default function Navbar({
               <span></span>
             </button>
 
-
             {menuOuvert && (
-              <div className="menu-deroulant">
-                <a
-                  href="#accueil"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setPageActive('accueil');
-                    setVoirPanier(false);
-                    setMenuOuvert(false);
-                  }}
+              <nav className="menu-deroulant">
+                <button
+                  className={pageActive === 'accueil' ? 'actif' : ''}
+                  onClick={() => { setPageActive('accueil'); setMenuOuvert(false); }}
                 >
                   Accueil
-                </a>
-                <a
-                  href="#boutique"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setPageActive('boutique');
-                    setMenuOuvert(false);
-                  }}
+                </button>
+                <button onClick={() => ouvrirCategorie('Bijoux')}>
+                  Bijoux
+                </button>
+                <button onClick={() => ouvrirCategorie('Montres')}>
+                  Montres
+                </button>
+                <button onClick={() => ouvrirCategorie('Accessoires')}>
+                  Accessoires
+                </button>
+                <button
+                  className={pageActive === 'suivi' ? 'actif' : ''}
+                  onClick={() => { setPageActive('suivi'); setMenuOuvert(false); }}
                 >
-                  Notre Boutique (Vente)
-                </a>
-                <a
-                  href="#suivi"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setPageActive('suivi');
-                    setVoirPanier(false);
-                    setMenuOuvert(false);
-                  }}
-                >
-                  📦 Suivi de commande
-                </a>
-                <a
-                  href="#contact"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setPageActive('contact');
-                    setVoirPanier(false);
-                    setMenuOuvert(false);
-                  }}
+                  Suivi de commande
+                </button>
+                <button
+                  className={pageActive === 'contact' ? 'actif' : ''}
+                  onClick={() => { setPageActive('contact'); setMenuOuvert(false); }}
                 >
                   Contact
-                </a>
-              </div>
+                </button>
+              </nav>
             )}
           </div>
         )}
@@ -92,29 +82,25 @@ export default function Navbar({
         <div
           className="logo"
           onClick={() => {
-            window.history.pushState({}, '', '/');
-            setModeAdmin(false);
+            if (modeAdmin) {
+              setModeAdmin(false);
+              window.history.pushState({}, '', '/');
+            }
             setPageActive('accueil');
-            setVoirPanier(false);
-            setMenuOuvert(false);
           }}
         >
-          <img src="/images/AURELIA1.png" alt="AURELIA" className="logo-img" />
+          <img src="/images/AURELIA1.png" alt="Logo AURELIA" className="logo-img" />
           <div className="logo-textes-bloc">
             <span className="logo-texte">AURELIA</span>
-            <span className="logo-texte-slogan">Bijoux & Accessoires</span>
+            <span className="logo-texte-slogan">Bijoux &amp; Accessoires</span>
           </div>
         </div>
       </div>
 
-      {!modeAdmin && pageActive !== 'accueil' && (
-        <div
-          className="panier-status"
-          onClick={() => setVoirPanier(!voirPanier)}
-          style={{ cursor: 'pointer' }}
-        >
-          🛒 Panier : <strong>{panierCount}</strong> art. ({totalPanier} €)
-        </div>
+      {!modeAdmin && (
+        <button className="panier-status" onClick={() => setVoirPanier(!voirPanier)}>
+          🛒 Panier ({panierCount}) - <strong>{totalPanier} €</strong>
+        </button>
       )}
     </header>
   );
