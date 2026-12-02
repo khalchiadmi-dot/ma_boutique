@@ -169,7 +169,15 @@ const produitsFiltres = produits.filter((p) => {
     );
   }
   if (categorieActive === 'Accessoires') {
-    return texte.includes('ceinture') || texte.includes('accessoire') || texte.includes('lunette');
+    return (
+    texte.includes('sac') ||
+        texte.includes('pochette') ||
+        texte.includes('portefeuille') ||
+        texte.includes('ceinture') ||
+        texte.includes('accessoire') ||
+        texte.includes('lunette') ||
+        texte.includes('foulard')
+    );      
   }
   return true;
 });
