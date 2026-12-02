@@ -5,6 +5,7 @@ import Accueil from './Accueil';
 import Admin from './Admin';
 import Contact from './Contact';
 import Suivi from './Suivi';
+import Compte from './Compte';
 
 function CarteProduit({ p, ajouterAuPanier }) {
   const medias = p.image_url
@@ -69,6 +70,15 @@ export default function App() {
     }
   });
 
+  const [clientConnecte, setClientConnecte] = useState(() => {
+    try {
+      const sauvegarde = localStorage.getItem('client_aurelia');
+      return sauvegarde ? JSON.parse(sauvegarde) : null;
+    } catch {
+      return null;
+    }
+  });
+
   const [voirPanier, setVoirPanier] = useState(false);
   const panierRef = useRef(null);
   const [envoiEnCours, setEnvoiEnCours] = useState(false);
@@ -83,6 +93,7 @@ export default function App() {
   const [nouveauPrix, setNouveauPrix] = useState('');
   const [nouvelleDesc, setNouvelleDesc] = useState('');
   const [nouvelleImg, setNouvelleImg] = useState('');
+
   const [etapeCommande, setEtapeCommande] = useState(false);
   const [nom, setNom] = useState('');
   const [telephone, setTelephone] = useState('');
@@ -91,6 +102,20 @@ export default function App() {
   const [modePaiement, setModePaiement] = useState('Paiement à la livraison');
 
   const API_URL = "https://ma-boutique-api-bae2" + ".onrender.com";
+
+  useEffect(() => {
+    if (clientConnecte) {
+      setNom(clientConnecte.nom || '');
+      setTelephone(clientConnecte.telephone || '');
+      setVille(clientConnecte.ville || '');
+      setAdresse(clientConnecte.adresse || '');
+    } else {
+      setNom('');
+      setTelephone('');
+      setVille('');
+      setAdresse('');
+    }
+  }, [clientConnecte]);
 
   useEffect(() => {
     localStorage.setItem('panier_aurelia', JSON.stringify(panier));
@@ -153,6 +178,15 @@ export default function App() {
     chargerProduits();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const ajouterAuPanier = (produit) => {
+    setPanier([...panier, produit]);
+  };
+
+  const retirerDuPanier = (index) => {
+    setPanier(panier.filter((_, i) => i !== index));
+  };
+
   const produitsFiltres = produits.filter((p) => {
     if (categorieActive === 'Tout') return true;
     const desc = (p.description || '').toLowerCase();
@@ -181,8 +215,7 @@ export default function App() {
   });
 
   const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);
-
-  const gererAjoutProduit = (e) => {
+    const gererAjoutProduit = (e) => {
     e.preventDefault();
     fetch(`${API_URL}/api/produits`, {
       method: 'POST',
@@ -191,15 +224,17 @@ export default function App() {
         'X-Admin-Password': motDePasseSaisi
       },
       body: JSON.stringify({ nom: nouveauNom, prix: nouveauPrix, description: nouvelleDesc, image_url: nouvelleImg })
-    }).then(async (r) => {
-      const d = await r.json();
-      if (!r.ok) alert("⚠️ " + (d.error || "Erreur"));
-      else {
-        alert("🚀 Article ajouté !");
-        setNouveauNom(''); setNouveauPrix(''); setNouvelleDesc(''); setNouvelleImg('');
-        chargerProduits();
-      }
-    });
+    })
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok) alert("⚠️ " + (d.error || "Erreur"));
+        else {
+          alert("🚀 Article ajouté !");
+          setNouveauNom(''); setNouveauPrix(''); setNouvelleDesc(''); setNouvelleImg('');
+          chargerProduits();
+        }
+      })
+      .catch(() => alert("⚠️ Erreur réseau lors de l'ajout."));
   };
 
   const gererSuppressionProduit = (id) => {
@@ -207,12 +242,19 @@ export default function App() {
       fetch(`${API_URL}/api/produits/${id}`, {
         method: 'DELETE',
         headers: { 'X-Admin-Password': motDePasseSaisi }
-      }).then(chargerProduits);
+      })
+        .then(chargerProduits)
+        .catch(() => alert("⚠️ Erreur réseau lors de la suppression."));
     }
   };
 
   const envoyerCommande = (e) => {
     e.preventDefault();
+    if (!clientConnecte) {
+      setVoirPanier(false);
+      setPageActive('compte');
+      return;
+    }
     if (envoiEnCours) return;
     setEnvoiEnCours(true);
 
@@ -228,80 +270,143 @@ export default function App() {
         total: totalPanier,
         articles: panier.map(i => ({ id: i.id, nom: i.nom, prix: i.prix }))
       })
-    }).then(async (r) => {
-      const d = await r.json();
-      setEnvoiEnCours(false);
-      if (r.ok && d.message === "Succès") {
-        alert(`🎉 Commande #${d.commande_id} enregistrée !\nConservez ce numéro pour le suivi.\nMode de paiement : ${modePaiement}`);
-        setPanier([]); setVoirPanier(false); setEtapeCommande(false);
-      } else {
-        alert("⚠️ Erreur : " + (d.error || "Impossible d'enregistrer la commande."));
-      }
-    }).catch(() => {
-      setEnvoiEnCours(false);
-      alert("⚠️ Le serveur met du temps à répondre, veuillez réessayer dans quelques secondes.");
-    });
+    })
+      .then(async (r) => {
+        const d = await r.json();
+        setEnvoiEnCours(false);
+        if (r.ok && d.message === "Succès") {
+          alert(`🎉 Commande #${d.commande_id} enregistrée avec succès ! Conservez ce numéro pour votre suivi.`);
+          setPanier([]);
+          setEtapeCommande(false);
+          setVoirPanier(false);
+        } else {
+          alert("⚠️ " + (d.error || "Erreur lors de la validation."));
+        }
+      })
+      .catch(() => {
+        setEnvoiEnCours(false);
+        alert("⚠️ Impossible de contacter le serveur. Réessayez dans quelques secondes.");
+      });
   };
 
   return (
-    <div className={modeAdmin ? "app-container admin-mode" : "app-container"}>
+    <div className="app-container">
       <Navbar
-        modeAdmin={modeAdmin} setModeAdmin={setModeAdmin}
-        pageActive={pageActive} setPageActive={setPageActive}
+        modeAdmin={modeAdmin}
+        setModeAdmin={setModeAdmin}
+        pageActive={pageActive}
+        setPageActive={setPageActive}
         setCategorieActive={setCategorieActive}
-        panierCount={panier.length} totalPanier={totalPanier}
-        voirPanier={voirPanier} setVoirPanier={setVoirPanier}
+        panierCount={panier.length}
+        totalPanier={totalPanier}
+        voirPanier={voirPanier}
+        setVoirPanier={setVoirPanier}
+        clientConnecte={clientConnecte}
       />
 
+      {/* PANIER FLOTTANT */}
       {!modeAdmin && voirPanier && (
         <div className="panier-modal" ref={panierRef}>
-          {!etapeCommande ? (
+          <h3>Votre Panier ({panier.length})</h3>
+
+          {panier.length === 0 ? (
+            <p style={{ textAlign: 'center', color: 'var(--texte-secondaire)', padding: '20px 0' }}>
+              Votre panier est vide.
+            </p>
+          ) : !etapeCommande ? (
             <>
-              <h3>Votre Panier</h3>
-              {panier.length === 0 ? <p>Votre panier est vide.</p> : (
-                <>
-                  <ul className="liste-panier">
-                    {panier.map((i, idx) => (
-                      <li key={idx} className="item-panier">
-                        <span>{i.nom}</span><strong>{Number(i.prix).toFixed(2)} </strong>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="total-section"><span>Total :</span><strong>{totalPanier} </strong></div>
-                  <div className="actions-panier">
-                    <button onClick={() => setPanier([])} className="btn-secondaire">Vider</button>
-                    <button onClick={() => setEtapeCommande(true)} className="btn-primaire">Commander</button>
-                  </div>
-                </>
+              <ul className="liste-panier">
+                {panier.map((item, idx) => (
+                  <li key={idx} className="item-panier">
+                    <span>{item.nom}</span>
+                    <div>
+                      <strong>{Number(item.prix).toFixed(2)} €</strong>
+                      <button
+                        type="button"
+                        onClick={() => retirerDuPanier(idx)}
+                        style={{
+                          marginLeft: '10px',
+                          background: 'none',
+                          border: 'none',
+                          color: '#c0392b',
+                          fontWeight: 'bold',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="total-section">
+                <span>Total :</span>
+                <strong>{totalPanier} €</strong>
+              </div>
+
+              {!clientConnecte ? (
+                <div style={{ textAlign: 'center' }}>
+                  <p style={{ fontSize: '0.88rem', color: 'var(--texte-secondaire)', marginBottom: '12px' }}>
+                    🔒 Vous devez être membre connecté pour finaliser votre commande.
+                  </p>
+                  <button
+                    type="button"
+                    className="btn-valider"
+                    style={{ width: '100%' }}
+                    onClick={() => {
+                      setVoirPanier(false);
+                      setPageActive('compte');
+                    }}
+                  >
+                    Se connecter / Créer un compte
+                  </button>
+                </div>
+              ) : (
+                <div className="actions-panier">
+                  <button type="button" className="btn-valider" onClick={() => setEtapeCommande(true)}>
+                    Commander
+                  </button>
+                </div>
               )}
             </>
           ) : (
-            <form onSubmit={envoyerCommande} className="form-livraison">
-              <h3>Livraison & Paiement 🌍</h3>
+            <form onSubmit={envoyerCommande} className="form-livraison" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <p style={{ fontSize: '0.85rem', color: 'var(--bleu-profond)', fontWeight: '600' }}>
+                👤 Membre : {clientConnecte?.nom}
+              </p>
+
               <label>Nom complet :</label>
-              <input type="text" required value={nom} onChange={e => setNom(e.target.value)} />
+              <input type="text" required value={nom} onChange={(e) => setNom(e.target.value)} />
+
               <label>Téléphone :</label>
-              <input type="tel" required value={telephone} onChange={e => setTelephone(e.target.value)} />
-              <label>Ville & Pays :</label>
-              <input type="text" required value={ville} onChange={e => setVille(e.target.value)} />
-              <label>Adresse complète :</label>
-              <textarea required value={adresse} onChange={e => setAdresse(e.target.value)} />
+              <input type="tel" required value={telephone} onChange={(e) => setTelephone(e.target.value)} />
+
+              <label>Ville :</label>
+              <input type="text" required value={ville} onChange={(e) => setVille(e.target.value)} />
+
+              <label>Adresse de livraison :</label>
+              <input type="text" required value={adresse} onChange={(e) => setAdresse(e.target.value)} />
 
               <label>Mode de paiement :</label>
               <select
                 value={modePaiement}
-                onChange={e => setModePaiement(e.target.value)}
-                style={{ width: '100%', padding: '10px', borderRadius: '8px', marginBottom: '14px', border: '1px solid var(--bordure-bleue)', backgroundColor: '#fffdf9' }}
+                onChange={(e) => setModePaiement(e.target.value)}
+                style={{ padding: '10px', borderRadius: '8px', border: '1px solid var(--bordure-bleue)' }}
               >
-                <option value="Paiement à la livraison">💵 Paiement à la livraison (Espèces)</option>
-                <option value="Virement / Wafacash / Cash Plus">🏦 Virement bancaire / Wafacash / Cash Plus</option>
-                <option value="Carte bancaire (Lien sécurisé)">💳 Carte bancaire (Lien envoyé par WhatsApp/Email)</option>
+                <option value="Paiement à la livraison">Paiement à la livraison</option>
               </select>
 
-              <div className="actions-panier">
-                <button type="button" onClick={() => setEtapeCommande(false)} className="btn-secondaire">Retour</button>
+              <div className="actions-panier" style={{ marginTop: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setEtapeCommande(false)}
+                  style={{ padding: '10px 14px', borderRadius: '10px', border: '1px solid var(--bordure-bleue)', background: '#fff', cursor: 'pointer' }}
+                >
+                  Retour
+                </button>
                 <button type="submit" className="btn-valider" disabled={envoiEnCours}>
-                  {envoiEnCours ? "Validation..." : "Confirmer"}
+                  {envoiEnCours ? 'Envoi...' : `Confirmer (${totalPanier} €)`}
                 </button>
               </div>
             </form>
@@ -309,43 +414,62 @@ export default function App() {
         </div>
       )}
 
+      {/* CONTENU PRINCIPAL */}
       {modeAdmin ? (
         <main className="contenu">
           <Admin
-            estConnecteAdmin={estConnecteAdmin} verifierConnexionAdmin={verifierConnexionAdmin}
-            motDePasseSaisi={motDePasseSaisi} setMotDePasseSaisi={setMotDePasseSaisi}
-            gererAjoutProduit={gererAjoutProduit} nouveauNom={nouveauNom} setNouveauNom={setNouveauNom}
-            nouveauPrix={nouveauPrix} setNouveauPrix={setNouveauPrix} nouvelleImg={nouvelleImg}
-            setNouvelleImg={setNouvelleImg} nouvelleDesc={nouvelleDesc} setNouvelleDesc={setNouvelleDesc}
-            produits={produits} gererSuppressionProduit={gererSuppressionProduit}
-            commandesAdmin={commandesAdmin} chargerCommandesAdmin={() => chargerCommandesAdmin(motDePasseSaisi)}
+            estConnecteAdmin={estConnecteAdmin}
+            verifierConnexionAdmin={verifierConnexionAdmin}
+            motDePasseSaisi={motDePasseSaisi}
+            setMotDePasseSaisi={setMotDePasseSaisi}
+            gererAjoutProduit={gererAjoutProduit}
+            nouveauNom={nouveauNom}
+            setNouveauNom={setNouveauNom}
+            nouveauPrix={nouveauPrix}
+            setNouveauPrix={setNouveauPrix}
+            nouvelleImg={nouvelleImg}
+            setNouvelleImg={setNouvelleImg}
+            nouvelleDesc={nouvelleDesc}
+            setNouvelleDesc={setNouvelleDesc}
+            produits={produits}
+            gererSuppressionProduit={gererSuppressionProduit}
+            commandesAdmin={commandesAdmin}
+            chargerCommandesAdmin={chargerCommandesAdmin}
             API_URL={API_URL}
           />
         </main>
       ) : pageActive === 'accueil' ? (
         <Accueil />
-      ) : pageActive === 'contact' ? (
-        <Contact API_URL={API_URL} />
+      ) : pageActive === 'compte' ? (
+        <main className="contenu">
+          <Compte
+            API_URL={API_URL}
+            clientConnecte={clientConnecte}
+            setClientConnecte={setClientConnecte}
+            setPageActive={setPageActive}
+          />
+        </main>
       ) : pageActive === 'suivi' ? (
-        <Suivi API_URL={API_URL} />
-           ) : (
+        <main className="contenu">
+          <Suivi API_URL={API_URL} />
+        </main>
+      ) : pageActive === 'contact' ? (
+        <main className="contenu">
+          <Contact API_URL={API_URL} />
+        </main>
+      ) : (
         <main className="contenu">
           <h2 className="titre-page">
-            {categorieActive === 'Tout' ? 'Notre Catalogue' : `Nos ${categorieActive}`}
+            {categorieActive === 'Tout' ? 'Notre Collection' : categorieActive}
           </h2>
-
           <div className="grille-produits">
             {produitsFiltres.map((p) => (
-              <CarteProduit
-                key={p.id}
-                p={p}
-                ajouterAuPanier={(item) => setPanier([...panier, item])}
-              />
+              <CarteProduit key={p.id} p={p} ajouterAuPanier={ajouterAuPanier} />
             ))}
           </div>
         </main>
       )}
-
     </div>
   );
 }
+

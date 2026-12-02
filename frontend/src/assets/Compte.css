@@ -1,0 +1,181 @@
+.compte-container {
+  max-width: 480px;
+  width: 92%;
+  margin: 45px auto 70px;
+  padding: 36px 30px;
+  background: linear-gradient(145deg, #fffdf9 0%, #f7f1e6 100%);
+  border: 1px solid var(--bordure-bleue);
+  border-radius: 22px;
+  box-shadow: var(--ombre-carte);
+}
+
+.compte-sous-titre {
+  text-align: center;
+  margin-bottom: 24px;
+  color: var(--texte-secondaire);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+/* Onglets Connexion / Inscription */
+.compte-onglets {
+  display: flex;
+  background: var(--fond-milieu);
+  border: 1px solid var(--bordure-bleue);
+  border-radius: 12px;
+  padding: 4px;
+  margin-bottom: 24px;
+  gap: 6px;
+}
+
+.compte-onglet-btn {
+  flex: 1;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--texte-secondaire);
+  font-weight: 600;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.compte-onglet-btn.actif {
+  background: linear-gradient(135deg, #1c1915 0%, #332c23 100%);
+  color: #f3d98b;
+  box-shadow: 0 4px 12px rgba(28, 25, 21, 0.18);
+}
+
+/* Formulaire Membre */
+.compte-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.compte-form label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--bleu-encre);
+  margin-bottom: -6px;
+}
+
+.compte-form input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--bordure-bleue);
+  background-color: #fffdf9;
+  color: var(--bleu-encre);
+  font-size: 0.95rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.compte-form input:focus {
+  outline: none;
+  border-color: var(--bleu-moyen);
+  box-shadow: 0 0 0 3px rgba(184, 137, 44, 0.15);
+}
+
+.compte-erreur {
+  background: rgba(192, 57, 43, 0.08);
+  border: 1px solid rgba(192, 57, 43, 0.35);
+  color: #b02a1e;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.compte-submit {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.compte-switch-zone {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--bordure-bleue);
+  font-size: 0.9rem;
+  color: var(--texte-secondaire);
+}
+
+.compte-switch-btn {
+  background: none;
+  border: none;
+  color: var(--bleu-profond);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+/* Profil Membre Connecté */
+.profil-infos {
+  background: #fffdf9;
+  border: 1px solid var(--bordure-bleue);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profil-ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(184, 137, 44, 0.25);
+  font-size: 0.94rem;
+}
+
+.profil-ligne:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.profil-label {
+  font-weight: 700;
+  color: var(--bleu-profond);
+}
+
+.profil-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.btn-deconnexion {
+  padding: 12px 18px;
+  border-radius: 10px;
+  border: 1px solid #c0392b;
+  background: #fffdf9;
+  color: #c0392b;
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-deconnexion:hover {
+  background: #c0392b;
+  color: #ffffff;
+}
+
+@media (max-width: 520px) {
+  .compte-container {
+    padding: 26px 18px;
+    margin: 25px auto 50px;
+  }
+
+  .profil-actions {
+    flex-direction: column;
+  }
+}
