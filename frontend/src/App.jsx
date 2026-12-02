@@ -332,7 +332,7 @@ export default function App() {
                <h2 className="titre-page">Notre Catalogue</h2>
 
        <div style={{ display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '10px', marginBottom: '30px' }}>
-         {['Tout', 'Montres', 'Bijoux', 'Accessoires'].map((cat) => (
+         {['Tout', 'Montres', 'Bijoux', 'Sacs', 'Accessoires'].map((cat) => (
            <button
              key={cat}
              onClick={() => setCategorieActive(cat)}
