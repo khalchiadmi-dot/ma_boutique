@@ -48,7 +48,8 @@ function CarteProduit({ p, ajouterAuPanier }) {
       )}
 
       <h3>{p.nom}</h3>
-      <p>{p.description}</p>
+      <p>{(p.description || '').replace(/^\[(Montres|Bijoux|Sacs|Accessoires)\]\s*/i, '')}</p>
+
       <div className="prix">{Number(p.prix).toFixed(2)}€ </div>
       <button className="btn-ajouter" onClick={() => ajouterAuPanier({ ...p, prix: Number(p.prix) })}>
         Ajouter au panier
@@ -150,37 +151,35 @@ export default function App() {
     }
   };
 
-  useEffect(() => { chargerProduits(); }, []);
-const produitsFiltres = produits.filter((p) => {
-  if (categorieActive === 'Tout') return true;
-  const texte = `${p.nom} ${p.description || ''}`.toLowerCase();
-  if (categorieActive === 'Montres') {
-    return texte.includes('montre');
-  }
-  if (categorieActive === 'Bijoux') {
-    return (
-      texte.includes('bague') ||
-      texte.includes('collier') ||
-      texte.includes('bracelet') ||
-      texte.includes('boucle') ||
-      texte.includes('vancleef') ||
-      texte.includes('cartier') ||
-      texte.includes('parure')
+    useEffect(() => {
+    chargerProduits();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const produitsFiltres = produits.filter((p) => {
+    if (categorieActive === 'Tout') return true;
+    const desc = (p.description || '').toLowerCase();
+    const texte = `${p.nom} ${desc}`.toLowerCase();
+
+    if (categorieActive === 'Montres') return desc.startsWith('[montres]') || texte.includes('montre');
+    if (categorieActive === 'Bijoux') {
+      return (
+
+      desc.startsWith('[bijoux]') ||
+      texte.includes('bague') || texte.includes('collier') ||
+      texte.includes('bracelet') || texte.includes('boucle') ||
+      texte.includes('vancleef') || texte.includes('cartier') || texte.includes('parure')
     );
   }
+  if (categorieActive === 'Sacs') {
+    return desc.startsWith('[sacs]') || texte.includes('sac') || texte.includes('pyramid') || texte.includes('pochette');
+  }
   if (categorieActive === 'Accessoires') {
-    return (
-    texte.includes('sac') ||
-        texte.includes('pochette') ||
-        texte.includes('portefeuille') ||
-        texte.includes('ceinture') ||
-        texte.includes('accessoire') ||
-        texte.includes('lunette') ||
-        texte.includes('foulard')
-    );      
+    return desc.startsWith('[accessoires]') || texte.includes('ceinture') || texte.includes('accessoire') || texte.includes('lunette');
   }
   return true;
 });
+
 
   const totalPanier = panier.reduce((acc, item) => acc + Number(item.prix || 0), 0).toFixed(2);
 

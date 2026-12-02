@@ -21,7 +21,10 @@ export default function Admin({
   const changerStatut = (id, nouveauStatut) => {
     fetch(`${API_URL}/api/commandes/${id}/statut`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Admin-Password': motDePasseSaisi
+      },
       body: JSON.stringify({ statut: nouveauStatut })
     })
       .then((r) => r.json())
@@ -60,12 +63,45 @@ export default function Admin({
           <form onSubmit={gererAjoutProduit} className="form-admin-ajout">
             <label>Nom :</label>
             <input type="text" required value={nouveauNom} onChange={(e) => setNouveauNom(e.target.value)} />
-            <label>Prix (€) :</label>
+
+            <label>Catégorie :</label>
+            <select
+              value={
+                nouvelleDesc.startsWith('[Montres]') ? '[Montres]' :
+                nouvelleDesc.startsWith('[Bijoux]') ? '[Bijoux]' :
+                nouvelleDesc.startsWith('[Sacs]') ? '[Sacs]' :
+                nouvelleDesc.startsWith('[Accessoires]') ? '[Accessoires]' : ''
+              }
+              onChange={(e) => {
+                const tag = e.target.value;
+                const descSansTag = nouvelleDesc.replace(/^\[(Montres|Bijoux|Sacs|Accessoires)\]\s*/i, '');
+                setNouvelleDesc(tag ? `${tag} ${descSansTag}`.trim() : descSansTag);
+              }}
+              style={{
+                width: '100%',
+                padding: '11px 14px',
+                borderRadius: '10px',
+                border: '1px solid var(--bordure-bleue)',
+                backgroundColor: '#fffdf9',
+                marginBottom: '6px'
+              }}
+            >
+              <option value="">-- Choisir une catégorie --</option>
+              <option value="[Montres]">⌚ Montres</option>
+              <option value="[Bijoux]">✨ Bijoux</option>
+              <option value="[Sacs]">👜 Sacs</option>
+              <option value="[Accessoires]">🧣 Accessoires</option>
+            </select>
+
+            <label>Prix (DH) :</label>
             <input type="number" step="0.01" required value={nouveauPrix} onChange={(e) => setNouveauPrix(e.target.value)} />
+
             <label>Image ou Vidéo (.mp4) :</label>
             <input type="text" value={nouvelleImg} onChange={(e) => setNouvelleImg(e.target.value)} />
+
             <label>Description :</label>
             <textarea value={nouvelleDesc} onChange={(e) => setNouvelleDesc(e.target.value)} />
+
             <button type="submit" className="btn-valider" style={{ marginTop: '15px' }}>
               Injecter
             </button>
@@ -76,7 +112,7 @@ export default function Admin({
           <ul className="liste-panier" style={{ maxHeight: '250px', overflowY: 'auto' }}>
             {produits.map((p) => (
               <li key={p.id} className="item-panier" style={{ alignItems: 'center' }}>
-                <span>{p.nom} ({p.prix} €)</span>
+                <span>{p.nom} ({p.prix} DH)</span>
                 <button
                   type="button"
                   onClick={() => gererSuppressionProduit(p.id)}
@@ -125,7 +161,7 @@ export default function Admin({
                         {c.mode_paiement || 'Paiement à la livraison'}
                       </small>
                     </td>
-                    <td><strong>{c.total} €</strong></td>
+                    <td><strong>{c.total} DH</strong></td>
                     <td>
                       <select
                         value={c.statut || "En préparation"}
