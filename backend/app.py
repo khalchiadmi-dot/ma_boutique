@@ -116,7 +116,9 @@ def connecter_client():
         return jsonify({"message": "Connexion réussie", "client": client}), 200
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-    # --- PRODUITS ---
+
+
+# --- PRODUITS ---
 @app.route('/api/produits', methods=['GET'])
 def get_produits():
     try:
@@ -171,9 +173,7 @@ def delete_produit(produit_id):
         return jsonify({"message": "Produit supprimé"})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
-
-# --- COMMANDES ---
+    # --- COMMANDES ---
 @app.route('/api/commandes', methods=['GET'])
 def get_commandes():
     if not verifier_admin():
@@ -278,6 +278,7 @@ def suivre_commande(commande_id):
 
 
 # --- CONTACT (BREVO) ---
+# --- CONTACT (BREVO) ---
 @app.route('/api/contact', methods=['POST'])
 def envoyer_contact():
     try:
@@ -319,4 +320,3 @@ def envoyer_contact():
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 10000))
     app.run(host='0.0.0.0', port=port)
-
