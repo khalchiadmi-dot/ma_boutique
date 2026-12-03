@@ -434,16 +434,16 @@ h3,
 .form-admin-ajout {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   text-align: left;
 }
 
 .form-livraison label,
 .form-admin-ajout label {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--bleu-profond);
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .form-livraison input,
@@ -453,18 +453,18 @@ h3,
 .form-admin-ajout select,
 .form-admin-ajout textarea {
   width: 100%;
-  padding: 11px 14px;
+  padding: 9px 12px;
   border-radius: 10px;
   border: 1px solid var(--bordure-bleue);
   background-color: #fffdf9;
   color: var(--bleu-encre);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-family: inherit;
 }
 
 .form-livraison textarea,
 .form-admin-ajout textarea {
-  min-height: 90px;
+  min-height: 65px;
   resize: vertical;
 }
 
@@ -499,21 +499,6 @@ h3,
   color: var(--bleu-profond);
 }
 
-.form-admin-ajout {
-  gap: 8px;
-}
-
-.form-admin-ajout input,
-.form-admin-ajout select,
-.form-admin-ajout textarea {
-  padding: 9px 12px;
-  font-size: 0.9rem;
-}
-
-.form-admin-ajout textarea {
-  min-height: 65px;
-}
-
 .table-responsive {
   width: 100%;
   max-width: 100%;
@@ -525,6 +510,20 @@ h3,
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
+}
+
+.table-commandes th,
+.table-commandes td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--bordure-bleue);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-commandes th {
+  background: rgba(184, 137, 44, 0.12);
+  color: var(--bleu-encre);
+  font-weight: 700;
 }
 
 /* --- CONTACT --- */
@@ -573,7 +572,6 @@ h3,
     font-size: 0.82rem;
   }
 
-  /* Panier flottant adapté à la largeur exacte du GSM */
   .panier-modal {
     top: 68px;
     left: 10px;
@@ -598,7 +596,6 @@ h3,
     font-size: 16px;
   }
 
-  /* Admin compact en une colonne sur mobile */
   .contenu {
     padding: 20px 12px 50px;
   }
