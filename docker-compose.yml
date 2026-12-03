@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aurelia
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: aurelia_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - /home/zahra/pgdata-aurelia:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "10000:10000"
+    environment:
+      DATABASE_URL: postgresql://aurelia:secretpassword@db:5432/aurelia_db
+      ADMIN_PASSWORD: joujou
+    depends_on:
+      - db
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:10000
+    depends_on:
+      - backend
