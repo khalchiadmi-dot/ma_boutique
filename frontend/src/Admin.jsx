@@ -70,8 +70,7 @@ export default function Admin({
       </div>
     );
   }
-
-  return (
+    return (
     <div style={{ maxWidth: '900px', margin: '0 auto', width: '100%' }}>
       <div className="compte-onglets" style={{ maxWidth: '360px', margin: '0 auto 22px' }}>
         <button
@@ -224,14 +223,13 @@ export default function Admin({
                           style={{
                             padding: '6px',
                             borderRadius: '8px',
-border: '1px solid var(--bordure-bleue)',
-background: '#ffffff'
-}}
->
-⏳ En préparation
-🚚 Expédiée
-✅ Livrée
-
+                            border: '1px solid var(--bordure-bleue)',
+                            background: '#ffffff'
+                          }}
+                        >
+                          <option value="En préparation">⏳ En préparation</option>
+                          <option value="Expédiée">🚚 Expédiée</option>
+                          <option value="Livrée">✅ Livrée</option>
                         </select>
                       </td>
                     </tr>
@@ -245,6 +243,4 @@ background: '#ffffff'
     </div>
   );
 }
-
-
 
