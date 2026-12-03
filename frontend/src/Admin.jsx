@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 export default function Admin({
   estConnecteAdmin,
   verifierConnexionAdmin,
@@ -18,6 +20,8 @@ export default function Admin({
   chargerCommandesAdmin,
   API_URL
 }) {
+  const [ongletAdmin, setOngletAdmin] = useState('commandes');
+
   const changerStatut = (id, nouveauStatut) => {
     fetch(`${API_URL}/api/commandes/${id}/statut`, {
       method: 'PUT',
@@ -46,104 +50,170 @@ export default function Admin({
 
   if (!estConnecteAdmin) {
     return (
-      <div className="admin-card" style={{ maxWidth: '350px', margin: '50px auto', textAlign: 'center' }}>
-        <h2>🔒 Accès Réservé</h2>
-        <form onSubmit={verifierConnexionAdmin} className="form-admin-ajout">
-          <label>Mot de passe :</label>
-          <input
-            type="password"
-            required
-            value={motDePasseSaisi}
-            onChange={(e) => setMotDePasseSaisi(e.target.value)}
-          />
-          <button type="submit" className="btn-valider" style={{ marginTop: '15px' }}>
-            Déverrouiller
-          </button>
-        </form>
+      <div className="compte-conteneur">
+        <div className="compte-carte">
+          <div className="compte-entete">
+            <h2>🔒 Accès Administrateur</h2>
+            <p>Entrez votre mot de passe pour gérer la boutique</p>
+          </div>
+          <form onSubmit={verifierConnexionAdmin} className="compte-formulaire">
+            <div className="champ-groupe">
+              <label>Mot de passe</label>
+              <input
+                type="password"
+                required
+                value={motDePasseSaisi}
+                onChange={(e) => setMotDePasseSaisi(e.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn-compte-principal">
+              Déverrouiller
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="admin-dashboard" style={{ maxWidth:      '880px', margin: '0 auto', zoom: '0.88' }}>
+    <div style={{ maxWidth: '900px', margin: '0 auto', width: '100%' }}>
+      {/* MÊMES ONGLETS QUE L'ESPACE MEMBRE */}
+      <div className="compte-onglets" style={{ maxWidth: '440px', margin: '0 auto 24px' }}>
+        <button
+          type="button"
+          className={ongletAdmin === 'commandes' ? 'actif' : ''}
+          onClick={() => setOngletAdmin('commandes')}
+        >
+          📦 Commandes ({commandesAdmin.length})
+        </button>
+        <button
+          type="button"
+          className={ongletAdmin === 'produits' ? 'actif' : ''}
+          onClick={() => setOngletAdmin('produits')}
+        >
+          ➕ Produits ({produits.length})
+        </button>
+      </div>
 
-       <h1 className="titre-page">Tableau de bord Admin</h1>
-        <div className="admin-grid">
-        <div className="admin-card">
-          <h3>+ Ajouter un produit</h3>
-          <form onSubmit={gererAjoutProduit} className="form-admin-ajout">
-            <label>Nom :</label>
-            <input type="text" required value={nouveauNom} onChange={(e) => setNouveauNom(e.target.value)} />
+      {ongletAdmin === 'produits' ? (
+        <div className="compte-conteneur" style={{ marginTop: 0 }}>
+          <div className="compte-carte">
+            <div className="compte-entete">
+              <h2>Ajouter un produit</h2>
+            </div>
 
-            <label>Catégorie :</label>
-            <select
-              value={
-                nouvelleDesc.startsWith('[Montres]') ? '[Montres]' :
-                nouvelleDesc.startsWith('[Bijoux]') ? '[Bijoux]' :
-                nouvelleDesc.startsWith('[Accessoires]') ? '[Accessoires]' : ''
-              }
-              onChange={(e) => {
-                const tag = e.target.value;
-                const descSansTag = nouvelleDesc.replace(/^\[(Montres|Bijoux|Sacs|Accessoires)\]\s*/i, '');
-                setNouvelleDesc(tag ? `${tag} ${descSansTag}`.trim() : descSansTag);
-              }}
-              style={{
-                width: '100%',
-                padding: '11px 14px',
-                borderRadius: '10px',
-                border: '1px solid var(--bordure-bleue)',
-                backgroundColor: '#fffdf9',
-                marginBottom: '6px'
-              }}
-            >
-              <option value="">-- Choisir une catégorie --</option>
-              <option value="[Montres]">⌚ Montres</option>
-              <option value="[Bijoux]">✨ Bijoux</option>
-              <option value="[Accessoires]">👜 Accessoires</option>
-            </select>
+            <form onSubmit={gererAjoutProduit} className="compte-formulaire">
+              <div className="champ-groupe">
+                <label>Nom</label>
+                <input type="text" required value={nouveauNom} onChange={(e) => setNouveauNom(e.target.value)} />
+              </div>
 
-            <label>Prix (€) :</label>
-            <input type="number" step="0.01" required value={nouveauPrix} onChange={(e) => setNouveauPrix(e.target.value)} />
-
-            <label>Image ou Vidéo (.mp4) :</label>
-            <input type="text" value={nouvelleImg} onChange={(e) => setNouvelleImg(e.target.value)} />
-
-            <label>Description :</label>
-            <textarea value={nouvelleDesc} onChange={(e) => setNouvelleDesc(e.target.value)} />
-
-            <button type="submit" className="btn-valider" style={{ marginTop: '15px' }}>
-              Injecter
-            </button>
-          </form>
-
-          <hr style={{ margin: '20px 0', border: '0', borderTop: '1px solid var(--bordure-bleue)' }} />
-          <h3>🗑️ Articles en vitrine</h3>
-          <ul className="liste-panier" style={{ maxHeight: '250px', overflowY: 'auto' }}>
-            {produits.map((p) => (
-              <li key={p.id} className="item-panier" style={{ alignItems: 'center' }}>
-                <span>{p.nom} ({Number(p.prix).toFixed(2)} €)</span>
-                <button
-                  type="button"
-                  onClick={() => gererSuppressionProduit(p.id)}
+              <div className="champ-groupe">
+                <label>Catégorie</label>
+                <select
+                  value={
+                    nouvelleDesc.startsWith('[Montres]') ? '[Montres]' :
+                    nouvelleDesc.startsWith('[Bijoux]') ? '[Bijoux]' :
+                    nouvelleDesc.startsWith('[Accessoires]') ? '[Accessoires]' : ''
+                  }
+                  onChange={(e) => {
+                    const tag = e.target.value;
+                    const descSansTag = nouvelleDesc.replace(/^\[(Montres|Bijoux|Sacs|Accessoires)\]\s*/i, '');
+                    setNouvelleDesc(tag ? `${tag} ${descSansTag}`.trim() : descSansTag);
+                  }}
                   style={{
-                    backgroundColor: '#d9534f',
-                    color: '#ffffff',
-                    border: 'none',
-                    borderRadius: '6px',
-                    padding: '6px 12px',
-                    fontWeight: 'bold',
-                    cursor: 'pointer'
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    border: '1px solid var(--bordure-bleue)',
+                    background: '#fffdf9'
                   }}
                 >
-                  Supprimer
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
+                  <option value="">-- Choisir une catégorie --</option>
+                  <option value="[Montres]">⌚ Montres</option>
+                  <option value="[Bijoux]">✨ Bijoux</option>
+                  <option value="[Accessoires]">👜 Accessoires</option>
+                </select>
+              </div>
 
+              <div className="champ-groupe">
+                <label>Prix (€)</label>
+                <input type="number" step="0.01" required value={nouveauPrix} onChange={(e) => setNouveauPrix(e.target.value)} />
+              </div>
+
+              <div className="champ-groupe">
+                <label>Image ou Vidéo (.mp4)</label>
+                <input type="text" value={nouvelleImg} onChange={(e) => setNouvelleImg(e.target.value)} />
+              </div>
+
+              <div className="champ-groupe">
+                <label>Description</label>
+                <textarea
+                  value={nouvelleDesc}
+                  onChange={(e) => setNouvelleDesc(e.target.value)}
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '12px',
+                    border: '1px solid var(--bordure-bleue)',
+                    background: '#fffdf9',
+                    minHeight: '70px'
+                  }}
+                />
+              </div>
+
+              <button type="submit" className="btn-compte-principal">
+                Mettre en vente
+              </button>
+            </form>
+
+            <hr style={{ margin: '24px 0', border: 0, borderTop: '1px solid var(--bordure-bleue)' }} />
+            <h3 style={{ marginBottom: '12px', color: 'var(--bleu-profond)', fontSize: '1.1rem' }}>
+              🗑️ Articles en vitrine
+            </h3>
+            <ul className="liste-panier" style={{ maxHeight: '260px', overflowY: 'auto' }}>
+              {produits.map((p) => (
+                <li key={p.id} className="item-panier" style={{ alignItems: 'center', fontSize: '0.88rem' }}>
+                  <span>{p.nom} ({Number(p.prix).toFixed(2)} €)</span>
+                  <button
+                    type="button"
+                    onClick={() => gererSuppressionProduit(p.id)}
+                    style={{
+                      backgroundColor: '#d9534f',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '6px',
+                      padding: '5px 10px',
+                      fontSize: '0.8rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Supprimer
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      ) : (
         <div className="admin-card">
-          <h3>📦 Commandes reçues</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+            <h3 style={{ margin: 0 }}>📦 Commandes reçues ({commandesAdmin.length})</h3>
+            <button
+              type="button"
+              onClick={() => chargerCommandesAdmin()}
+              style={{
+                background: '#1c1915',
+                color: '#f3d98b',
+                border: '1px solid #b8892c',
+                borderRadius: '8px',
+                padding: '6px 12px',
+                cursor: 'pointer',
+                fontSize: '0.85rem'
+              }}
+            >
+              🔄 Actualiser
+            </button>
+          </div>
+
           <div className="table-responsive">
             <table className="table-commandes">
               <thead>
@@ -175,7 +245,7 @@ export default function Admin({
                       <td><strong>{Number(c.total).toFixed(2)} €</strong></td>
                       <td>
                         <select
-                          value={c.statut || "En préparation"}
+                          value={c.statut || 'En préparation'}
                           onChange={(e) => changerStatut(c.id, e.target.value)}
                           style={{
                             padding: '6px',
@@ -196,7 +266,4 @@ export default function Admin({
             </table>
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
+      )}
