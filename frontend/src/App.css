@@ -452,7 +452,8 @@ h3,
 .form-admin-ajout input,
 .form-admin-ajout select,
 .form-admin-ajout textarea {
-  width: 100%;
+  width: 92%;
+  max-width: 340px;
   padding: 9px 12px;
   border-radius: 10px;
   border: 1px solid var(--bordure-bleue);
