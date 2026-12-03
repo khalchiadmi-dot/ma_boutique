@@ -468,18 +468,22 @@ h3,
   resize: vertical;
 }
 
-/* --- ADMIN DASHBOARD --- */
+/* --- ADMIN DASHBOARD (VERSION COMPACTE) --- */
 .admin-dashboard {
-  max-width: 1050px;
+  max-width: 960px;
   width: 100%;
   margin: 0 auto;
-  overflow-x: hidden;
+}
+
+.admin-dashboard .titre-page {
+  font-size: 1.55rem;
+  margin-bottom: 16px;
 }
 
 .admin-grid {
   display: grid;
-  grid-template-columns: 320px minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
 }
 
@@ -488,15 +492,52 @@ h3,
   min-width: 0;
   background: linear-gradient(180deg, #fffdf9 0%, #f7f1e6 100%);
   border: 1px solid var(--bordure-bleue);
-  border-radius: 18px;
-  padding: 18px;
+  border-radius: 14px;
+  padding: 14px;
   box-shadow: var(--ombre-carte);
 }
 
 .admin-card h3 {
-  margin-bottom: 12px;
-  font-size: 1.15rem;
+  margin-bottom: 10px;
+  font-size: 1rem;
   color: var(--bleu-profond);
+}
+
+.form-admin-ajout {
+  gap: 6px;
+}
+
+.form-admin-ajout label {
+  font-size: 0.78rem;
+  margin-top: 2px;
+}
+
+.form-admin-ajout input,
+.form-admin-ajout select,
+.form-admin-ajout textarea {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  border-radius: 7px;
+}
+
+.form-admin-ajout textarea {
+  min-height: 48px;
+}
+
+.form-admin-ajout .btn-valider {
+  padding: 8px 12px;
+  font-size: 0.84rem;
+  margin-top: 8px !important;
+}
+
+.admin-card .item-panier {
+  padding: 6px 0;
+  font-size: 0.8rem;
+}
+
+.admin-card .item-panier button {
+  padding: 4px 8px !important;
+  font-size: 0.75rem !important;
 }
 
 .table-responsive {
@@ -509,12 +550,12 @@ h3,
 .table-commandes {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
 }
 
 .table-commandes th,
 .table-commandes td {
-  padding: 10px 8px;
+  padding: 7px 6px;
   border-bottom: 1px solid var(--bordure-bleue);
   text-align: left;
   vertical-align: top;
@@ -524,6 +565,12 @@ h3,
   background: rgba(184, 137, 44, 0.12);
   color: var(--bleu-encre);
   font-weight: 700;
+  font-size: 0.78rem;
+}
+
+.table-commandes select {
+  padding: 4px 6px !important;
+  font-size: 0.78rem !important;
 }
 
 /* --- CONTACT --- */
