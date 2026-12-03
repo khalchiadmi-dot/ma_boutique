@@ -34,6 +34,16 @@ export default function Admin({
       .catch(console.error);
   };
 
+  const formaterArticles = (articles) => {
+    try {
+      const liste = typeof articles === 'string' ? JSON.parse(articles) : articles;
+      if (!Array.isArray(liste) || liste.length === 0) return null;
+      return liste.map((a) => `${a.nom} (${Number(a.prix).toFixed(2)} €)`).join(', ');
+    } catch {
+      return null;
+    }
+  };
+
   if (!estConnecteAdmin) {
     return (
       <div className="admin-card" style={{ maxWidth: '350px', margin: '50px auto', textAlign: 'center' }}>
@@ -91,7 +101,7 @@ export default function Admin({
               <option value="[Accessoires]">👜 Accessoires</option>
             </select>
 
-            <label>Prix (DH) :</label>
+            <label>Prix (€) :</label>
             <input type="number" step="0.01" required value={nouveauPrix} onChange={(e) => setNouveauPrix(e.target.value)} />
 
             <label>Image ou Vidéo (.mp4) :</label>
@@ -110,7 +120,7 @@ export default function Admin({
           <ul className="liste-panier" style={{ maxHeight: '250px', overflowY: 'auto' }}>
             {produits.map((p) => (
               <li key={p.id} className="item-panier" style={{ alignItems: 'center' }}>
-                <span>{p.nom} ({p.prix} DH)</span>
+                <span>{p.nom} ({Number(p.prix).toFixed(2)} €)</span>
                 <button
                   type="button"
                   onClick={() => gererSuppressionProduit(p.id)}
@@ -139,45 +149,48 @@ export default function Admin({
                 <tr>
                   <th>#</th>
                   <th>Client</th>
-                  <th>Ville & Adresse</th>
-                  <th>Paiement</th>
+                  <th>Ville &amp; Adresse</th>
+                  <th>Articles</th>
                   <th>Total</th>
                   <th>Statut</th>
                 </tr>
               </thead>
               <tbody>
-                {commandesAdmin.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.id}</td>
-                    <td>{c.nom_client}<br /><small>{c.telephone}</small></td>
-                    <td>
-                      <strong>{c.ville}</strong>
-                      {c.adresse && <><br /><small>{c.adresse}</small></>}
-                    </td>
-                    <td>
-                      <small style={{ fontWeight: '600', color: 'var(--bleu-profond)' }}>
-                        {c.mode_paiement || 'Paiement à la livraison'}
-                      </small>
-                    </td>
-                    <td><strong>{c.total} DH</strong></td>
-                    <td>
-                      <select
-                        value={c.statut || "En préparation"}
-                        onChange={(e) => changerStatut(c.id, e.target.value)}
-                        style={{
-                          padding: '6px',
-                          borderRadius: '8px',
-                          border: '1px solid var(--bordure-bleue)',
-                          background: '#ffffff'
-                        }}
-                      >
-                        <option value="En préparation">⏳ En préparation</option>
-                        <option value="Expédiée">🚚 Expédiée</option>
-                        <option value="Livrée">✅ Livrée</option>
-                      </select>
-                    </td>
-                  </tr>
-                ))}
+                {commandesAdmin.map((c) => {
+                  const detailArticles = formaterArticles(c.articles);
+                  return (
+                    <tr key={c.id}>
+                      <td>{c.id}</td>
+                      <td>{c.nom_client}<br /><small>{c.telephone}</small></td>
+                      <td>
+                        <strong>{c.ville}</strong>
+                        {c.adresse && <><br /><small>{c.adresse}</small></>}
+                      </td>
+                      <td>
+                        <small style={{ color: 'var(--bleu-profond)', fontWeight: '500' }}>
+                          {detailArticles || (c.mode_paiement || 'Paiement à la livraison')}
+                        </small>
+                      </td>
+                      <td><strong>{Number(c.total).toFixed(2)} €</strong></td>
+                      <td>
+                        <select
+                          value={c.statut || "En préparation"}
+                          onChange={(e) => changerStatut(c.id, e.target.value)}
+                          style={{
+                            padding: '6px',
+                            borderRadius: '8px',
+                            border: '1px solid var(--bordure-bleue)',
+                            background: '#ffffff'
+                          }}
+                        >
+                          <option value="En préparation">⏳ En préparation</option>
+                          <option value="Expédiée">🚚 Expédiée</option>
+                          <option value="Livrée">✅ Livrée</option>
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
