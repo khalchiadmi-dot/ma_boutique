@@ -452,14 +452,14 @@ h3,
 .form-admin-ajout input,
 .form-admin-ajout select,
 .form-admin-ajout textarea {
-  width: 92%;
-  max-width: 340px;
-  padding: 9px 12px;
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 14px;
   border-radius: 10px;
   border: 1px solid var(--bordure-bleue);
   background-color: #fffdf9;
   color: var(--bleu-encre);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-family: inherit;
 }
 
@@ -483,18 +483,19 @@ h3,
 
 .admin-grid {
   display: grid;
-  grid-template-columns: 270px minmax(0, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 
 .admin-card {
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   background: linear-gradient(180deg, #fffdf9 0%, #f7f1e6 100%);
   border: 1px solid var(--bordure-bleue);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 20px;
+  padding: 24px;
   box-shadow: var(--ombre-carte);
 }
 
@@ -684,4 +685,3 @@ h3,
     letter-spacing: 3px;
   }
 }
-
