@@ -9,7 +9,8 @@ export default function Navbar({
   panierCount,
   totalPanier,
   voirPanier,
-  setVoirPanier
+  setVoirPanier,
+  clientConnecte
 }) {
   const [menuOuvert, setMenuOuvert] = useState(false);
   const menuRef = useRef(null);
@@ -63,6 +64,12 @@ export default function Navbar({
                   Accessoires
                 </button>
                 <button
+                  className={pageActive === 'compte' ? 'actif' : ''}
+                  onClick={() => { setPageActive('compte'); setMenuOuvert(false); }}
+                >
+                  👤 {clientConnecte ? `Mon Compte (${clientConnecte.nom.split(' ')[0]})` : 'Connexion / Inscription'}
+                </button>
+                <button
                   className={pageActive === 'suivi' ? 'actif' : ''}
                   onClick={() => { setPageActive('suivi'); setMenuOuvert(false); }}
                 >
@@ -98,9 +105,28 @@ export default function Navbar({
       </div>
 
       {!modeAdmin && (
-        <button className="panier-status" onClick={() => setVoirPanier(!voirPanier)}>
-          🛒 Panier ({panierCount}) - <strong>{totalPanier} €</strong>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button
+            type="button"
+            onClick={() => setPageActive('compte')}
+            style={{
+              background: '#fffdf9',
+              color: 'var(--bleu-encre)',
+              border: '1px solid #b8892c',
+              padding: '10px 16px',
+              borderRadius: '999px',
+              fontSize: '0.9rem',
+              fontWeight: '600',
+              cursor: 'pointer'
+            }}
+          >
+            👤 {clientConnecte ? clientConnecte.nom.split(' ')[0] : 'Connexion'}
+          </button>
+
+          <button className="panier-status" onClick={() => setVoirPanier(!voirPanier)}>
+            🛒 Panier ({panierCount}) - <strong>{totalPanier} €</strong>
+          </button>
+        </div>
       )}
     </header>
   );
