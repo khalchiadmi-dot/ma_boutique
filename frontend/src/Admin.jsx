@@ -65,9 +65,10 @@ export default function Admin({
   }
 
   return (
-    <div className="admin-dashboard">
-      <h1 className="titre-page">Tableau de bord Admin</h1>
-      <div className="admin-grid">
+    <div className="admin-dashboard" style={{ maxWidth:      '880px', margin: '0 auto', zoom: '0.88' }}>
+
+       <h1 className="titre-page">Tableau de bord Admin</h1>
+        <div className="admin-grid">
         <div className="admin-card">
           <h3>+ Ajouter un produit</h3>
           <form onSubmit={gererAjoutProduit} className="form-admin-ajout">
